@@ -10,7 +10,7 @@ import { z } from "zod";
  * nunca toca este paquete, y una clave nueva obliga a los dos lados a manejarla.
  */
 
-/** Dominio de los emails de alumnos (HU-01). Docentes y autoridades usan el que les asigna un administrador. */
+/** Dominio de los emails de alumnos (HU-01). Es el único que admiten Crear cuenta y el login (TASK-016). */
 export const STUDENT_EMAIL_DOMAIN = "alu.frlp.utn.edu.ar";
 
 function isEmail(value: string): boolean {
@@ -19,8 +19,8 @@ function isEmail(value: string): boolean {
 
 /**
  * Un email que parece de alumno (dominio que empieza con "alu.frlp") pero no termina en
- * el dominio completo, ej. "nombre@alu.frlp". A un docente con otro dominio no se le pide
- * @alu…, porque no aplica.
+ * el dominio completo, ej. "nombre@alu.frlp". Se distingue de otro dominio (ej. gmail.com)
+ * para sugerir "te falta terminar el email" en vez de "no es de alumno".
  */
 export function isIncompleteStudentEmail(email: string): boolean {
   const domain = email.split("@")[1]?.toLowerCase() ?? "";
@@ -34,8 +34,22 @@ export function isStudentEmail(email: string): boolean {
 
 /* --------------------------------- Login --------------------------------- */
 
+/**
+ * Bloqueo por intentos fallidos (TASK-007): tras `LOGIN_MAX_FAILED_ATTEMPTS` intentos
+ * fallidos seguidos con el mismo email, el ingreso se bloquea `LOGIN_LOCK_SECONDS`.
+ * El back responde 429 `AUTH_LOGIN_LOCKED` con `retryAfterSeconds`.
+ */
+export const LOGIN_MAX_FAILED_ATTEMPTS = 5;
+export const LOGIN_LOCK_SECONDS = 15 * 60;
+
 /** Claves que puede devolver la validación del login. */
-export const LOGIN_ISSUES = ["emailRequired", "emailIncompleteStudent", "emailInvalid", "passwordRequired"] as const;
+export const LOGIN_ISSUES = [
+  "emailRequired",
+  "emailIncompleteStudent",
+  "emailInvalid",
+  "emailNotStudent",
+  "passwordRequired",
+] as const;
 export type LoginIssue = (typeof LOGIN_ISSUES)[number];
 
 const issue = <T extends string>(key: T) => ({ message: key });
@@ -53,6 +67,9 @@ export const loginSchema = z.object({
         ctx.addIssue({ code: "custom", ...issue<LoginIssue>("emailIncompleteStudent") });
       } else if (!isEmail(email)) {
         ctx.addIssue({ code: "custom", ...issue<LoginIssue>("emailInvalid") });
+      } else if (!isStudentEmail(email)) {
+        // TASK-016: el login es solo para alumnos, igual que Crear cuenta.
+        ctx.addIssue({ code: "custom", ...issue<LoginIssue>("emailNotStudent") });
       }
     }),
   password: z.string().min(1, issue<LoginIssue>("passwordRequired")),
@@ -63,21 +80,33 @@ export type LoginValues = z.infer<typeof loginSchema>;
 
 /* ------------------------------ Crear cuenta ------------------------------ */
 
+/**
+ * Largo mínimo de la contraseña (TASK-007). Sin reglas de composición (mayúsculas, números,
+ * símbolos): NIST SP 800-63B las desaconseja. Solo se exige al crear la cuenta, no al ingresar.
+ */
+export const PASSWORD_MIN_LENGTH = 8;
+
 /** Claves que puede devolver la validación de Crear cuenta. */
-export const REGISTER_ISSUES = ["emailRequired", "emailNotStudent", "passwordRequired", "passwordMismatch"] as const;
+export const REGISTER_ISSUES = [
+  "emailRequired",
+  "emailNotStudent",
+  "passwordRequired",
+  "passwordTooShort",
+  "passwordMismatch",
+] as const;
 export type RegisterIssue = (typeof REGISTER_ISSUES)[number];
 
-/**
- * Cuerpo de `POST /auth/register`. La política de contraseña todavía no está definida.
- * TODO(TASK-007): sumar la política de contraseña cuando esté definida.
- */
+/** Cuerpo de `POST /auth/register`. */
 export const registerSchema = z.object({
   email: z
     .string()
     .trim()
     .min(1, required<RegisterIssue>("emailRequired"))
     .refine(isStudentEmail, issue<RegisterIssue>("emailNotStudent")),
-  password: z.string().min(1, issue<RegisterIssue>("passwordRequired")),
+  password: z
+    .string()
+    .min(1, required<RegisterIssue>("passwordRequired"))
+    .min(PASSWORD_MIN_LENGTH, issue<RegisterIssue>("passwordTooShort")),
 });
 
 export type RegisterValues = z.infer<typeof registerSchema>;

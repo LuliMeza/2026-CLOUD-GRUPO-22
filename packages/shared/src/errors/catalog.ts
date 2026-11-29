@@ -53,7 +53,7 @@ export const ERROR_CATALOG = {
     status: 429,
     title: "Ingreso bloqueado",
     description:
-      "Demasiados intentos fallidos seguidos. Trae `retryAfterSeconds` (y el header `Retry-After`) cuando se conoce la espera. La regla está pendiente (TASK-007).",
+      "5 intentos fallidos seguidos con el mismo email bloquean el ingreso por 15 minutos. Trae `retryAfterSeconds` (y el header `Retry-After`) con lo que falta.",
   },
 
   /* ------------------------------ Crear cuenta ------------------------------ */

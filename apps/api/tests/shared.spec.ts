@@ -10,7 +10,7 @@ describe("@cloud-grupo-22/shared desde el back", () => {
   });
 
   it("rechaza con la misma clave que ve el front", () => {
-    const r = registerSchema.safeParse({ email: "lucas@gmail.com", password: "x" });
+    const r = registerSchema.safeParse({ email: "lucas@gmail.com", password: "12345678" });
     expect(r.error?.issues.map((i) => i.message)).toEqual(["emailNotStudent"]);
   });
 });
