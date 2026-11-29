@@ -23,7 +23,7 @@ Con avisos eso no se cumple, así que hay que decidir el comportamiento.
 ## 2. Alcance
 
 - Decidir: scroll de la página completa, o compactar (tarjeta más chica, ocultar elementos
-  secundarios como la nota para docentes) para que entre sin scroll.
+  secundarios) para que entre sin scroll.
 - Si hay scroll: que el aviso quede visible al aparecer (llevar el foco o hacer scroll hasta él).
 - Desktop con avisos: la continuación del horizonte de la ilustración se corrió 40 px en los
   artboards de 980 px de alto; validar que el cálculo de TASK-006 lo resuelve solo.
