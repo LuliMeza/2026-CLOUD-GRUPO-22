@@ -1,7 +1,7 @@
 # TASK-015: Reestructurar el monorepo en `apps/` y `packages/`
 
-Estado: En progreso (carpetas movidas y referencias actualizadas; falta verificar en la máquina
-del desarrollador y actualizar Vercel/Render)
+Estado: Terminada (carpetas movidas y referencias actualizadas; quedan anotados en "Resultado" la
+verificación en la máquina del desarrollador y la configuración de Vercel/Render)
 Fecha: 2026-11-09
 Depende de: [TASK-014](../finished/TASK-014-contratos-compartidos-y-catalogo-de-errores.md)
 (bloque 7 de su plan; terminada).

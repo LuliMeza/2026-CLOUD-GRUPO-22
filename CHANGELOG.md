@@ -28,6 +28,9 @@
 
 - Las decisiones se registran en la tarea, en `CONTRIBUTING.md` (reglas) y en este archivo; se
   retiraron los documentos TDD (TASK-014).
+- Monorepo reestructurado en `apps/api`, `apps/web` y `packages/shared`; los paquetes pasan a
+  `@cloud-grupo-22/api` y `@cloud-grupo-22/web` y los scripts de la raíz a `dev:api` y `dev:web`
+  (TASK-015).
 - Rebranding de entorno y Docker local a Grupo 22: base de datos local `cloud_grupo_22` y neutralización de referencias residuales en documentación de arquitectura.
 
 ### Seguridad
