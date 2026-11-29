@@ -158,12 +158,6 @@ export function LoginForm() {
             autoCapitalize="none"
             spellCheck={false}
             error={fieldError(errors.email?.message)}
-            helper={
-              <ResponsiveText
-                long="¿Sos docente o autoridad? Usá el email con el que te dio de alta un administrador."
-                short="¿Sos docente? Usá el email con el que te dieron de alta."
-              />
-            }
             {...register("email")}
           />
 

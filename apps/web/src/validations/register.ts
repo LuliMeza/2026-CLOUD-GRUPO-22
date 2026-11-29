@@ -1,4 +1,4 @@
-import { STUDENT_EMAIL_DOMAIN, type RegisterIssue } from "@cloud-grupo-22/shared";
+import { PASSWORD_MIN_LENGTH, STUDENT_EMAIL_DOMAIN, type RegisterIssue } from "@cloud-grupo-22/shared";
 
 /*
  * Textos de los errores de validación de Crear cuenta. El esquema vive en
@@ -11,6 +11,7 @@ export const REGISTER_MESSAGES = {
   emailNotStudent: `Solo podés registrarte con tu email de alumno, el que termina en @${STUDENT_EMAIL_DOMAIN}.`,
   // PENDIENTE de diseño
   passwordRequired: "Elegí una contraseña.",
+  passwordTooShort: `La contraseña debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres.`,
   // PENDIENTE de diseño
   passwordMismatch: "Las contraseñas no coinciden.",
 } as const satisfies Record<RegisterIssue, string>;

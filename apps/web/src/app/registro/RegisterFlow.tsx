@@ -76,12 +76,6 @@ export function RegisterFlow({ initialStep, initialEmail = "", resendOnMount = f
               question="¿Ya tenés cuenta?"
               href={LOGIN_HREF}
               label="Ingresar"
-              note={
-                <ResponsiveText
-                  long="¿Sos docente o autoridad? Tu cuenta la crea un administrador de la facultad."
-                  short="¿Sos docente o autoridad? Tu cuenta la crea un administrador."
-                />
-              }
             />
           </AuthFooter>
         </>

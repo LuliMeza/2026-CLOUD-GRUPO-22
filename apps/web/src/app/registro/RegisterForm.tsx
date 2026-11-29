@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, ButtonLink, PasswordField, PendingText, ResponsiveText, TextField } from "@/components";
+import { Button, ButtonLink, PasswordField, ResponsiveText, TextField } from "@/components";
 import { register as registerAccount } from "@/services/auth";
 import { applyFieldErrors } from "@/services/form-errors";
-import { registerFormSchema, type Problem, type RegisterFormValues, type RegisterIssue } from "@cloud-grupo-22/shared";
+import { PASSWORD_MIN_LENGTH, registerFormSchema, type Problem, type RegisterFormValues, type RegisterIssue } from "@cloud-grupo-22/shared";
 import { REGISTER_MESSAGES, REGISTER_MESSAGES_SHORT } from "@/validations/register";
 import { ApiErrorAlert } from "@/messages/ApiErrorAlert";
 import { LOGIN_HREF } from "../_auth/routes";
@@ -143,13 +143,7 @@ export function RegisterForm({ defaultEmail = "", onRegistered }: RegisterFormPr
             toggleLabels={{ show: "Mostrar contraseñas", hide: "Ocultar contraseñas" }}
             controls={[CONFIRM_ID]}
             error={fieldError(errors.password?.message)}
-            helper={
-              // TODO(TASK-007): reemplazar por los requisitos de la contraseña cuando estén definidos.
-              <ResponsiveText
-                long={<PendingText>[Requisitos de la contraseña · a definir con backend]</PendingText>}
-                short={<PendingText>[Requisitos de la contraseña · a definir]</PendingText>}
-              />
-            }
+            helper={`Mínimo ${PASSWORD_MIN_LENGTH} caracteres.`}
             {...register("password")}
           />
 

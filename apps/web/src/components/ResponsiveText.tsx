@@ -9,8 +9,8 @@ interface ResponsiveTextProps {
 }
 
 /**
- * Texto con versión larga y corta según el ancho, como en el diseño (ej. "¿Sos docente o
- * autoridad? Usá el email…" / "¿Sos docente? Usá el email…"). Las dos van en el HTML y CSS
+ * Texto con versión larga y corta según el ancho, como en el diseño (ej. "Solo podés
+ * registrarte con tu email de alumno, el que termina en…" / "…(@alu…)"). Las dos van en el HTML y CSS
  * muestra una; la oculta queda con display:none, así que el lector de pantalla lee solo la
  * visible. Se usa en línea, dentro de un párrafo, una ayuda o un aviso.
  */

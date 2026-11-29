@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { AlertTone } from "@/components";
 import { PendingText } from "@/components";
-import type { ErrorCode } from "@cloud-grupo-22/shared";
+import { LOGIN_LOCK_SECONDS, type ErrorCode } from "@cloud-grupo-22/shared";
 import type { ClientErrorCode } from "@/services/api";
 
 /**
@@ -43,7 +43,12 @@ export function formatWait(seconds: number): string {
   return `${hours} ${hours === 1 ? "hora" : "horas"}`;
 }
 
-/** La espera si el back la mandó; si no, el marcador del diseño (regla pendiente, TASK-007). */
+/** Espera del bloqueo de login: la que mandó el back o, si falta, la regla fija (15 minutos). */
+function loginWait(ctx: ErrorContext): string {
+  return formatWait(ctx.retryAfterSeconds ?? LOGIN_LOCK_SECONDS);
+}
+
+/** La espera del OTP si el back la mandó; si no, el marcador del diseño (regla del OTP, pendiente). */
 function wait(ctx: ErrorContext): ReactNode {
   return ctx.retryAfterSeconds ? formatWait(ctx.retryAfterSeconds) : <PendingText>[tiempo de espera]</PendingText>;
 }
@@ -91,11 +96,13 @@ export const API_ERROR_MESSAGES = {
     title: "Bloqueamos el ingreso por seguridad",
     description: (ctx) => (
       <>
-        Hubo varios intentos fallidos seguidos. Vas a poder intentar de nuevo en {wait(ctx)}, o podés restablecer tu
+        Hubo varios intentos fallidos seguidos. Vas a poder intentar de nuevo en {loginWait(ctx)}, o podés restablecer tu
         contraseña ahora.
       </>
     ),
-    descriptionShort: (ctx) => <>Hubo varios intentos fallidos. Podés reintentar en {wait(ctx)} o restablecer tu contraseña ahora.</>,
+    descriptionShort: (ctx) => (
+      <>Hubo varios intentos fallidos. Podés reintentar en {loginWait(ctx)} o restablecer tu contraseña ahora.</>
+    ),
     footnote: "¿No fuiste vos? Restablecela igual: así nadie más puede entrar.",
     footnoteShort: "¿No fuiste vos? Restablecela igual.",
   },

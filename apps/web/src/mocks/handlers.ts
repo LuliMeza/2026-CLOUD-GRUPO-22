@@ -1,5 +1,7 @@
 import { delay, http, HttpResponse } from "msw";
 import {
+  LOGIN_LOCK_SECONDS,
+  LOGIN_MAX_FAILED_ATTEMPTS,
   loginEndpoint,
   PROBLEM_CONTENT_TYPE,
   problem,
@@ -23,13 +25,14 @@ import {
  * con la forma de respuesta del contrato o con uno de sus errores declarados — un código que
  * no está en el contrato no compila.
  *
- * Qué email o código dispara cada caso (la parte antes de @ sirve con cualquier dominio):
+ * Qué email o código dispara cada caso (solo emails @alu.frlp.utn.edu.ar; lo que cuenta es la parte antes de @):
  *
  * LOGIN
  *   sin-verificar@…  → AUTH_EMAIL_NOT_VERIFIED
- *   bloqueado@…      → AUTH_LOGIN_LOCKED
+ *   bloqueado@…      → AUTH_LOGIN_LOCKED (15 minutos)
  *   caido@…          → INTERNAL_ERROR
- *   otro             → ok con la contraseña "aulaclara"; si no, AUTH_INVALID_CREDENTIALS
+ *   otro             → ok con la contraseña "aulaclara"; si no, AUTH_INVALID_CREDENTIALS;
+ *                      al 5.º intento fallido seguido, AUTH_LOGIN_LOCKED con 15 min de espera
  *
  * CREAR CUENTA (el cliente ya rechaza emails que no son @alu.frlp.utn.edu.ar)
  *   existe@…         → AUTH_EMAIL_TAKEN
@@ -88,6 +91,9 @@ function mockEndpoint<C extends EndpointContract>(
 
 const userOf = (email: string) => email.split("@")[0]?.toLowerCase() ?? "";
 
+/** Intentos fallidos de login por email y hasta cuándo está bloqueado (en memoria, se reinicia al recargar). */
+const loginLocks = new Map<string, { failed: number; until?: number }>();
+
 /** Intentos fallidos de código por email (en memoria, se reinicia al recargar). */
 const otpAttempts = new Map<string, number>();
 const OTP_MAX_ATTEMPTS = 5;
@@ -98,11 +104,24 @@ export const handlers = [
       case "sin-verificar":
         return { ok: false, code: "AUTH_EMAIL_NOT_VERIFIED" };
       case "bloqueado":
-        return { ok: false, code: "AUTH_LOGIN_LOCKED" };
+        return { ok: false, code: "AUTH_LOGIN_LOCKED", extras: { retryAfterSeconds: LOGIN_LOCK_SECONDS } };
       case "caido":
         return { ok: false, code: "INTERNAL_ERROR" };
     }
-    if (password !== MOCK_PASSWORD) return { ok: false, code: "AUTH_INVALID_CREDENTIALS" };
+    const lock = loginLocks.get(email);
+    if (lock?.until && lock.until > Date.now()) {
+      return { ok: false, code: "AUTH_LOGIN_LOCKED", extras: { retryAfterSeconds: Math.ceil((lock.until - Date.now()) / 1000) } };
+    }
+    if (password !== MOCK_PASSWORD) {
+      const failed = (lock?.until ? 0 : (lock?.failed ?? 0)) + 1;
+      if (failed < LOGIN_MAX_FAILED_ATTEMPTS) {
+        loginLocks.set(email, { failed });
+        return { ok: false, code: "AUTH_INVALID_CREDENTIALS" };
+      }
+      loginLocks.set(email, { failed, until: Date.now() + LOGIN_LOCK_SECONDS * 1000 });
+      return { ok: false, code: "AUTH_LOGIN_LOCKED", extras: { retryAfterSeconds: LOGIN_LOCK_SECONDS } };
+    }
+    loginLocks.delete(email);
     return ok({ user: { email, role: "alumno" } });
   }),
 
