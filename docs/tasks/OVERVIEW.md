@@ -5,11 +5,9 @@ del historial de una conversación.
 
 ## Estados
 
-- `pendient/`: tarea definida y todavía no iniciada.
+- `pending/`: tarea definida y todavía no iniciada.
 - `in-progress/`: tarea actualmente en ejecución.
 - `finished/`: tarea terminada y validada.
-
-El nombre `pendient` se conserva porque forma parte de la estructura acordada inicialmente.
 
 ## Convención
 

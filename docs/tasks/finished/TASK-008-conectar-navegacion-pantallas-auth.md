@@ -1,7 +1,7 @@
 # TASK-008: Conectar la navegación entre las pantallas de autenticación
 
 Estado: Terminada
-Fecha: 2026-10-20
+Fecha: 2026-11-30
 Contexto de producto: HU-01 y [TASK-004](../finished/TASK-004-investigar-autenticacion-institucional.md). Las reglas de auth (respuestas y errores) pasan a los contratos de `packages/shared` ([TASK-014](./TASK-014-contratos-compartidos-y-catalogo-de-errores.md)).
 
 ## 1. Contexto y Objetivo
@@ -14,7 +14,7 @@ diseño y el código.
 | Origen | Acción | Destino |
 |---|---|---|
 | Login · Email sin confirmar (HU-01, esc. 4) | "Ingresar el código" | Verificar email (OTP) |
-| Login · Email sin confirmar | "Reenviar código" | Reenvío de OTP (`POST /auth/register` o endpoint a definir) |
+| Login · Email sin confirmar | "Reenviar código" | Reenvío de OTP (`POST /auth/resend-code`) |
 | Login · Ingreso bloqueado | "Restablecer contraseña" | Recuperar contraseña (HU-02) |
 | Login (todos los estados) | "¿Olvidaste tu contraseña?" | Recuperar contraseña (HU-02) |
 | Crear cuenta | "Crear cuenta" (submit OK) | Verificar email (OTP), paso 2 de 2 |

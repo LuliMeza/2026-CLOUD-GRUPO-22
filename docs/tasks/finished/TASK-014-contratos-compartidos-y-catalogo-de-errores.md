@@ -1,6 +1,6 @@
 # TASK-014: Contratos compartidos front/back y catálogo de errores (`packages/shared`)
 
-Estado: Terminada (2026-11-09). El bloque 7 sigue en [TASK-015](../pending/TASK-015-reestructurar-monorepo-apps.md).
+Estado: Terminada (2026-11-09). El bloque 7 se hizo en [TASK-015](./TASK-015-reestructurar-monorepo-apps.md).
 Fecha: 2026-11-08
 Contexto de producto: HU-01 y [TASK-004](../finished/TASK-004-investigar-autenticacion-institucional.md).
 Relacionadas: TASK-007, TASK-012, TASK-013, TASK-015.
