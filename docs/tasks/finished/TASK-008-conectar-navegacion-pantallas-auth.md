@@ -89,8 +89,16 @@ Hecho (2026-11-29), front primero:
 
 Queda fuera, a propósito: la lógica real del back (el envío del código y el cambio de la
 contraseña), el destino después de ingresar según el rol (`TODO(auth)`, no hay pantallas de cada
-rol todavía) y los estados de error del paso 2 en el diseño: siguen el patrón de Crear cuenta y se
-resolvieron en el código (marcados "PENDIENTE de diseño").
+rol todavía).
+
+Cierre (2026-11-30, equipo):
+
+- **Estados de error del paso 2 y de carga:** no llevan artboard propio; usan el mismo patrón que el
+  paso 2 de Crear cuenta (`Registro-Paso2-*`). Así quedó anotado en el código.
+- **Aviso "Cambiaste tu contraseña":** dibujado en el diseño (`Login-ContrasenaCambiada-*`, página
+  "Login · estados", 3 tamaños en claro y noche).
+- **Texto neutro:** el paso 2 y la ayuda del paso 1 no afirman que el email tenga cuenta ("Si ese
+  email tiene una cuenta, te mandamos un código…"), en el código y en el diseño (HU-02, esc. 4).
 
 Validado (2026-11-30): recorrido en Play del diseño y en `npm run dev:web` solo con teclado, sin
 hallazgos. La HU-02 se actualizó en Trello al código de 6 dígitos.

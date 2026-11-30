@@ -1,8 +1,7 @@
 # TASK-009: Definir el scroll de las pantallas de auth que no entran en la pantalla de referencia
 
 Estado: Pendiente
-Fecha: 2026-10-20
-TDD relacionado: No requiere
+Fecha: 2026-11-30
 
 ## 1. Contexto y Objetivo
 
@@ -59,7 +58,9 @@ Medición en el código (2026-11-30, Playwright, alto de página contra alto de 
 | Recuperar contraseña, paso 1 | entra | entra | entra |
 | Recuperar contraseña, paso 2 | entra | entra | 959 (scroll) |
 
-Sin desborde horizontal en ningún caso, y el foco va al aviso en todos. La tabla de la sección 1
+Sin desborde horizontal en ningún caso, y el foco va al aviso en todos. Con la ayuda para alumnos
+del campo de email (TASK-016) el login por defecto sigue entrando en 390×844; con el aviso
+"Cambiaste tu contraseña" mide 846 (2 px de scroll, dentro de la decisión de scroll de página). La tabla de la sección 1
 quedó desactualizada: solo "Ingreso bloqueado" supera la pantalla de referencia en el login. Falta
 decidir si Recuperar paso 2 en desktop (59 px de más) se compacta o se acepta el scroll, y ajustar
 los artboards a lo que se decida.

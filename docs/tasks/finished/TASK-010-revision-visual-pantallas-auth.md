@@ -2,7 +2,6 @@
 
 Estado: Terminada
 Fecha: 2026-11-30
-TDD relacionado: No requiere
 
 ## 1. Contexto y Objetivo
 

@@ -59,7 +59,7 @@ por el texto real.
 
 ## 6. Validaciones
 
-- [ ] Revisión del equipo (back + front) sobre las reglas y los contratos.
+- [x] Revisión del equipo (back + front) sobre las reglas y los contratos (2026-11-30).
 
 ## 7. Resultado
 
@@ -79,6 +79,5 @@ Hecho (2026-11-29), front primero:
   pantallas a mano con `npm run dev:web`.
 
 Queda fuera, a propósito: el bloqueo real por intentos en el back (tarea de implementación de auth) y
-las esperas del OTP (reenvío y vigencia), que siguen "a definir" en el diseño.
-
-Pendiente: revisión del equipo (back + front) sobre las reglas y los contratos.
+las esperas del OTP (reenvío y vigencia), que pasan a
+[TASK-017](../pending/TASK-017-vigencia-otp-intentos-y-reenvio.md).

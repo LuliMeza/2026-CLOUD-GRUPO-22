@@ -36,6 +36,10 @@
 - Monorepo reestructurado en `apps/api`, `apps/web` y `packages/shared`; los paquetes pasan a
   `@cloud-grupo-22/api` y `@cloud-grupo-22/web` y los scripts de la raíz a `dev:api` y `dev:web`
   (TASK-015).
+- Login: el campo de email orienta a los alumnos ("Si sos alumno, usá tu email
+  @alu.frlp.utn.edu.ar."), porque el login acepta cualquier dominio (TASK-016).
+- Recuperar contraseña: los textos no afirman que el email tenga cuenta (HU-02, escenario 4), y el
+  aviso "Cambiaste tu contraseña" quedó dibujado en el diseño (TASK-008).
 - Diseño de las pantallas de auth: el hover de los enlaces pasa a los valores que usa el código
   (derivados de `primary` y `ink`), sin colores sueltos fuera de tokens (TASK-010).
 - Rebranding de entorno y Docker local a Grupo 22: base de datos local `cloud_grupo_22` y neutralización de referencias residuales en documentación de arquitectura.

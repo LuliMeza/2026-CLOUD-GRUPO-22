@@ -27,7 +27,11 @@ otro dominio que `@alu.frlp.utn.edu.ar`).
     existe o no lo decide el back, que responde igual en los dos casos (`AUTH_INVALID_CREDENTIALS`
     en el login; en la recuperación no se revela si el email está registrado).
 - **Se mantiene:** las notas "¿Sos docente o autoridad?…" siguen quitadas del login y de Crear
-  cuenta. Falta decidir si el login necesita alguna ayuda para usuarios con otro dominio.
+  cuenta.
+- **Ayuda en el login (2026-11-30, equipo):** el campo sigue siendo "Email institucional" (todos los
+  usuarios tienen uno de la facultad), con placeholder "Tu email institucional" y una ayuda que
+  orienta a los alumnos: "Si sos alumno, usá tu email @alu.frlp.utn.edu.ar." (en mobile, "Alumnos:
+  tu email @alu.frlp.utn.edu.ar."). Mismo texto en el código y en el diseño.
 
 ## 4. Exclusiones
 
@@ -45,4 +49,4 @@ Primer intento y reversión hechos el mismo día. El esquema compartido, los tex
 mocks quedaron como antes del intento, salvo la limpieza de las notas. Tests de shared y del api, y
 `npm run build`, ok.
 
-Pendiente: ayuda en el login para usuarios con otro dominio (a decidir).
+La ayuda del login para los alumnos se agregó el 2026-11-30 (ver "Decisiones").
