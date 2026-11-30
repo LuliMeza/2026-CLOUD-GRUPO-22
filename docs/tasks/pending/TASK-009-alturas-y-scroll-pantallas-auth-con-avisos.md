@@ -48,3 +48,18 @@ Decisión para el login (tomada en TASK-012, 2026-11-08): **scroll de la página
 página crece con el aviso y el foco va al aviso al aparecer. En desktop la ilustración y el
 horizonte siguen anclados al alto de la ventana. Crear cuenta (TASK-013) usa la misma decisión.
 Falta: ajustar los artboards.
+
+Medición en el código (2026-11-30, Playwright, alto de página contra alto de ventana):
+
+| Pantalla | Mobile 390×844 | Tablet 768×1024 | Desktop 1440×900 |
+|---|---|---|---|
+| Login por defecto, validación, credenciales incorrectas, email sin confirmar | entra | entra | entra |
+| Login · Ingreso bloqueado | 970 (scroll) | 1070 (scroll) | 920 (scroll) |
+| Crear cuenta (pasos 1 y 2) | entra | entra | entra |
+| Recuperar contraseña, paso 1 | entra | entra | entra |
+| Recuperar contraseña, paso 2 | entra | entra | 959 (scroll) |
+
+Sin desborde horizontal en ningún caso, y el foco va al aviso en todos. La tabla de la sección 1
+quedó desactualizada: solo "Ingreso bloqueado" supera la pantalla de referencia en el login. Falta
+decidir si Recuperar paso 2 en desktop (59 px de más) se compacta o se acepta el scroll, y ajustar
+los artboards a lo que se decida.

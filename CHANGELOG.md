@@ -36,6 +36,8 @@
 - Monorepo reestructurado en `apps/api`, `apps/web` y `packages/shared`; los paquetes pasan a
   `@cloud-grupo-22/api` y `@cloud-grupo-22/web` y los scripts de la raíz a `dev:api` y `dev:web`
   (TASK-015).
+- Diseño de las pantallas de auth: el hover de los enlaces pasa a los valores que usa el código
+  (derivados de `primary` y `ink`), sin colores sueltos fuera de tokens (TASK-010).
 - Rebranding de entorno y Docker local a Grupo 22: base de datos local `cloud_grupo_22` y neutralización de referencias residuales en documentación de arquitectura.
 
 ### Seguridad
