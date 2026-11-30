@@ -67,7 +67,7 @@ export function VerifyEmailStep({ email, focusTitle = false, resendOnMount = fal
   const [notice, setNotice] = useState<Notice>(null);
   const [blocked, setBlocked] = useState<Blocked>(null);
   const [resending, setResending] = useState(false);
-  // Hasta cuándo no se puede pedir otro código (lo dice el back, regla de TASK-007).
+  // Hasta cuándo no se puede pedir otro código (lo dice el back, regla de TASK-017).
   const [resendUntil, setResendUntil] = useState<number | null>(null);
   const resendWait = useCountdown(resendUntil);
   const alertRef = useRef<HTMLDivElement>(null);
@@ -215,7 +215,7 @@ export function VerifyEmailStep({ email, focusTitle = false, resendOnMount = fal
           question={blocked === "expired" ? undefined : "¿No te llegó el código?"}
           action={
             blocked === "expired" ? undefined : (
-              // TODO(TASK-007): el tiempo de espera entre reenvíos lo define el back.
+              // TODO(TASK-017): el tiempo de espera entre reenvíos lo define el back.
               <Button
                 type="button"
                 variant="secondary"

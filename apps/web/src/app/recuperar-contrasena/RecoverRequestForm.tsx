@@ -77,7 +77,7 @@ export function RecoverRequestForm({ defaultEmail = "", onRequested }: RecoverRe
       {outcome ? (
         <ApiErrorAlert
           code={outcome.code}
-          // PENDIENTE de diseño (TASK-008): el diseño no tiene un estado para errores del pedido.
+          // Sin artboard propio: sigue el patrón de Crear cuenta (decisión de TASK-008) — errores del pedido.
           title={outcome.code === "AUTH_OTP_RESEND_TOO_SOON" ? undefined : "No pudimos mandar el código"}
           context={{ retryAfterSeconds: outcome.problem?.retryAfterSeconds }}
           alertRef={alertRef}
@@ -96,7 +96,7 @@ export function RecoverRequestForm({ defaultEmail = "", onRequested }: RecoverRe
             autoCapitalize="none"
             spellCheck={false}
             error={fieldError(errors.email?.message)}
-            helper="Te mandamos el código a este email."
+            helper="Si tiene una cuenta, te mandamos el código a este email."
             {...register("email")}
           />
 
@@ -106,7 +106,7 @@ export function RecoverRequestForm({ defaultEmail = "", onRequested }: RecoverRe
             size="lg"
             className="auth__submit"
             loading={isSubmitting}
-            // PENDIENTE de diseño (TASK-008): el diseño no muestra el estado de carga.
+            // Sin artboard propio: sigue el patrón de Crear cuenta (decisión de TASK-008) — el estado de carga.
             loadingLabel="Mandando código…"
           >
             Enviar código

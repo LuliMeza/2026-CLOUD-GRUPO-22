@@ -143,7 +143,7 @@ export function LoginForm({ passwordChanged = false }: { passwordChanged?: boole
   return (
     <>
       {passwordChanged && !outcome ? (
-        // PENDIENTE de diseño (TASK-008): aviso al volver de Recuperar contraseña.
+        // Aviso al volver de Recuperar contraseña (TASK-008).
         <Alert tone="accent" title="Cambiaste tu contraseña">
           Ingresá con la contraseña nueva.
         </Alert>
@@ -158,11 +158,18 @@ export function LoginForm({ passwordChanged = false }: { passwordChanged?: boole
             label="Email institucional"
             type="email"
             inputMode="email"
-            placeholder="nombre@alu.frlp.utn.edu.ar"
+            placeholder="Tu email institucional"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
             error={fieldError(errors.email?.message)}
+            // El login acepta cualquier dominio (TASK-016): la ayuda solo orienta a los alumnos.
+            helper={
+              <ResponsiveText
+                long="Si sos alumno, usá tu email @alu.frlp.utn.edu.ar."
+                short="Alumnos: tu email @alu.frlp.utn.edu.ar."
+              />
+            }
             {...register("email")}
           />
 

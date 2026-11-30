@@ -168,8 +168,9 @@ export function ResetPasswordStep({ email, focusTitle = false, resendAfterSecond
         title="Elegí tu contraseña nueva"
         subtitle={
           <ResponsiveText
-            long={`Te mandamos un código de ${OTP_LENGTH} dígitos a ${email}. Ingresalo y elegí una contraseña nueva.`}
-            short={`Te mandamos un código de ${OTP_LENGTH} dígitos a tu casilla. Ingresalo y elegí una contraseña nueva.`}
+            // No afirma que la cuenta exista: el pedido responde igual en los dos casos (HU-02, esc. 4).
+            long={`Si ${email} tiene una cuenta, te mandamos un código de ${OTP_LENGTH} dígitos. Ingresalo y elegí una contraseña nueva.`}
+            short={`Si ese email tiene una cuenta, te mandamos un código de ${OTP_LENGTH} dígitos. Ingresalo y elegí una contraseña nueva.`}
           />
         }
         focusOnMount={focusTitle}
@@ -222,7 +223,7 @@ export function ResetPasswordStep({ email, focusTitle = false, resendAfterSecond
             size="lg"
             className="auth__submit"
             loading={isSubmitting}
-            // PENDIENTE de diseño (TASK-008): el diseño no muestra el estado de carga.
+            // Sin artboard propio: sigue el patrón de Crear cuenta (decisión de TASK-008) — el estado de carga.
             loadingLabel="Cambiando contraseña…"
           >
             Cambiar contraseña
@@ -276,7 +277,7 @@ function NoticeAlert({ notice, alertRef, resending, onResend }: NoticeAlertProps
 
   if (notice.kind === "resent") {
     return (
-      <Alert ref={alertRef} tone="accent" title="Te mandamos un código nuevo">
+      <Alert ref={alertRef} tone="accent" title="Pediste un código nuevo">
         <ResponsiveText
           long="Revisá tu email: el código anterior ya no sirve."
           short="Revisá tu email: el anterior ya no sirve."
@@ -288,7 +289,7 @@ function NoticeAlert({ notice, alertRef, resending, onResend }: NoticeAlertProps
   const context = { retryAfterSeconds: notice.problem?.retryAfterSeconds };
 
   if (notice.kind === "resend-error") {
-    // PENDIENTE de diseño (TASK-008): error del servidor o sin conexión al reenviar.
+    // Sin artboard propio: sigue el patrón de Crear cuenta (decisión de TASK-008) — error del servidor o sin conexión al reenviar.
     return <ApiErrorAlert code={notice.code} title="No pudimos reenviar el código" context={context} alertRef={alertRef} />;
   }
 
@@ -306,7 +307,7 @@ function NoticeAlert({ notice, alertRef, resending, onResend }: NoticeAlertProps
               variant="primary"
               size="lg"
               loading={resending}
-              // PENDIENTE de diseño (TASK-008): el diseño no muestra el estado de carga.
+              // Sin artboard propio: sigue el patrón de Crear cuenta (decisión de TASK-008) — el estado de carga.
               loadingLabel="Mandando código…"
               onClick={onResend}
             >
@@ -318,7 +319,7 @@ function NoticeAlert({ notice, alertRef, resending, onResend }: NoticeAlertProps
     case "AUTH_OTP_TOO_MANY_ATTEMPTS":
       return <ApiErrorAlert code={notice.code} context={context} alertRef={alertRef} />;
     default:
-      // PENDIENTE de diseño (TASK-008): error del servidor o sin conexión al cambiar la contraseña.
+      // Sin artboard propio: sigue el patrón de Crear cuenta (decisión de TASK-008) — error del servidor o sin conexión al cambiar la contraseña.
       return <ApiErrorAlert code={notice.code} title="No pudimos cambiar tu contraseña" context={context} alertRef={alertRef} />;
   }
 }
