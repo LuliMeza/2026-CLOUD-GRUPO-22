@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ResponsiveText } from "@/components";
 import { AuthAltAction } from "../_auth/AuthAltAction";
 import { AuthShell } from "../_auth/AuthShell";
-import { REGISTER_HREF } from "../_auth/routes";
+import { PASSWORD_CHANGED_PARAM, REGISTER_HREF } from "../_auth/routes";
 import { LoginForm } from "./LoginForm";
 import "./login.css";
 
@@ -10,7 +10,13 @@ export const metadata: Metadata = {
   title: "Ingresá a tu cuenta · Aula Clara UTN",
 };
 
-export default function LoginPage() {
+type SearchParams = Record<string, string | string[] | undefined>;
+
+/** `?contrasena=cambiada`: se llega desde Recuperar contraseña, ya con la contraseña nueva. */
+export default async function LoginPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = await searchParams;
+  const passwordChanged = params[PASSWORD_CHANGED_PARAM] === "cambiada";
+
   return (
     <AuthShell
       title="Ingresá a tu cuenta"
@@ -32,7 +38,7 @@ export default function LoginPage() {
       }
     >
       {/* Aviso del resultado (si hay) + formulario: ver LoginForm. */}
-      <LoginForm />
+      <LoginForm passwordChanged={passwordChanged} />
     </AuthShell>
   );
 }

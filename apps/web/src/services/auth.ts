@@ -1,11 +1,15 @@
 import {
+  forgotPasswordEndpoint,
   loginEndpoint,
   registerEndpoint,
   resendCodeEndpoint,
+  resetPasswordEndpoint,
   verifyEmailEndpoint,
+  type ForgotPasswordValues,
   type LoginValues,
   type RegisterValues,
   type ResendCodeValues,
+  type ResetPasswordValues,
   type VerifyEmailValues,
 } from "@cloud-grupo-22/shared";
 import { callEndpoint } from "./api";
@@ -24,3 +28,7 @@ export const register = (values: RegisterValues) =>
 export const verifyEmail = (values: VerifyEmailValues) => callEndpoint(verifyEmailEndpoint, values);
 
 export const resendCode = (values: ResendCodeValues) => callEndpoint(resendCodeEndpoint, values);
+
+export const forgotPassword = (values: ForgotPasswordValues) => callEndpoint(forgotPasswordEndpoint, values);
+
+export const resetPassword = (values: ResetPasswordValues) => callEndpoint(resetPasswordEndpoint, values);

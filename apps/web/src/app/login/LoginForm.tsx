@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, ButtonLink, Checkbox, PasswordField, ResponsiveText, TextField } from "@/components";
+import { Alert, Button, ButtonLink, Checkbox, PasswordField, ResponsiveText, TextField } from "@/components";
 import { login } from "@/services/auth";
 import { applyFieldErrors } from "@/services/form-errors";
 import { loginSchema, type LoginIssue, type LoginValues, type Problem } from "@cloud-grupo-22/shared";
@@ -59,7 +59,6 @@ function OutcomeAlert({ outcome, alertRef }: { outcome: Outcome; alertRef: Ref<H
           context={context}
           alertRef={alertRef}
           actions={
-            // TODO(rutas): llevar a Recuperar contraseña (HU-02) cuando exista la pantalla. Ver TASK-008.
             <ButtonLink href={FORGOT_PASSWORD_HREF} variant="primary" size="lg">
               Restablecer contraseña
             </ButtonLink>
@@ -86,7 +85,7 @@ const LOGIN_FIELDS = ["email", "password"] as const;
  * Devuelve el aviso y el formulario como hermanos, para que el aviso quede entre el
  * encabezado y el formulario dentro de la tarjeta.
  */
-export function LoginForm() {
+export function LoginForm({ passwordChanged = false }: { passwordChanged?: boolean }) {
   const router = useRouter();
   const [outcome, setOutcome] = useState<Outcome>(null);
   const alertRef = useRef<HTMLDivElement>(null);
@@ -143,6 +142,12 @@ export function LoginForm() {
 
   return (
     <>
+      {passwordChanged && !outcome ? (
+        // PENDIENTE de diseño (TASK-008): aviso al volver de Recuperar contraseña.
+        <Alert tone="accent" title="Cambiaste tu contraseña">
+          Ingresá con la contraseña nueva.
+        </Alert>
+      ) : null}
       <OutcomeAlert outcome={outcome} alertRef={alertRef} />
 
       <form className="auth__form" onSubmit={handleSubmit(onSubmit)} noValidate aria-busy={isSubmitting}>
@@ -172,7 +177,6 @@ export function LoginForm() {
 
           <div className="login__options">
             <Checkbox label="Recordarme" {...register("remember")} />
-            {/* TODO(rutas): llevar a Recuperar contraseña (HU-02) cuando exista la pantalla. Ver TASK-008. */}
             <Link href={FORGOT_PASSWORD_HREF} className="login__forgot">
               ¿Olvidaste tu contraseña?
             </Link>

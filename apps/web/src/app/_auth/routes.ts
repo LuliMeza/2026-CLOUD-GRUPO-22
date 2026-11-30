@@ -1,9 +1,8 @@
 // Rutas de las pantallas de autenticación.
-// TODO(rutas): recuperar contraseña todavía no existe (TASK-008).
 export const LOGIN_HREF = "/login";
 export const REGISTER_HREF = "/registro";
 export const FORGOT_PASSWORD_HREF = "/recuperar-contrasena";
-// TODO(rutas): destino después de ingresar (depende del rol: alumno / jefe / admin).
+// TODO(auth): destino después de ingresar (depende del rol: alumno / jefe / admin).
 export const AFTER_LOGIN_HREF = "/";
 
 /** Parámetros de /registro para abrir directo el paso 2 (confirmar el email). */
@@ -21,3 +20,16 @@ export function verifyEmailHref(email: string, { resend = false }: { resend?: bo
   if (resend) params.set(REGISTER_RESEND_PARAM, "1");
   return `${REGISTER_HREF}?${params.toString()}`;
 }
+
+/**
+ * Paso 2 de Recuperar contraseña (el código y la contraseña nueva) para `email`: es
+ * /recuperar-contrasena con la tarjeta ya en el paso 2, igual que el registro.
+ */
+export function resetPasswordHref(email: string): string {
+  const params = new URLSearchParams({ [REGISTER_STEP_PARAM]: "2", [REGISTER_EMAIL_PARAM]: email });
+  return `${FORGOT_PASSWORD_HREF}?${params.toString()}`;
+}
+
+/** El login con el aviso de que la contraseña ya se cambió (al terminar Recuperar contraseña). */
+export const PASSWORD_CHANGED_PARAM = "contrasena";
+export const LOGIN_PASSWORD_CHANGED_HREF = `${LOGIN_HREF}?${PASSWORD_CHANGED_PARAM}=cambiada`;

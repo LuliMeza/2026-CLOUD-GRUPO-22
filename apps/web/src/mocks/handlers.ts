@@ -1,5 +1,6 @@
 import { delay, http, HttpResponse } from "msw";
 import {
+  forgotPasswordEndpoint,
   LOGIN_LOCK_SECONDS,
   LOGIN_MAX_FAILED_ATTEMPTS,
   loginEndpoint,
@@ -8,6 +9,7 @@ import {
   problemFromZodError,
   registerEndpoint,
   resendCodeEndpoint,
+  resetPasswordEndpoint,
   verifyEmailEndpoint,
   type EndpointBody,
   type EndpointContract,
@@ -25,7 +27,7 @@ import {
  * con la forma de respuesta del contrato o con uno de sus errores declarados — un código que
  * no está en el contrato no compila.
  *
- * Qué email o código dispara cada caso (solo emails @alu.frlp.utn.edu.ar; lo que cuenta es la parte antes de @):
+ * Qué email o código dispara cada caso (sirve con cualquier dominio; lo que cuenta es la parte antes de @):
  *
  * LOGIN
  *   sin-verificar@…  → AUTH_EMAIL_NOT_VERIFIED
@@ -49,6 +51,12 @@ import {
  * REENVIAR CÓDIGO
  *   espera@…         → AUTH_OTP_RESEND_TOO_SOON (con espera de 45 s)
  *   otro             → 202, se puede pedir otro en 60 s
+ *
+ * RECUPERAR CONTRASEÑA (cualquier dominio; /recuperar-contrasena)
+ *   pedido: espera@… → AUTH_OTP_RESEND_TOO_SOON (45 s); caido@… → INTERNAL_ERROR; otro → 202,
+ *           exista o no la cuenta (no se revela)
+ *   cambio: código 123456 → ok; 000000 → AUTH_OTP_EXPIRED; bloqueado@… → AUTH_OTP_TOO_MANY_ATTEMPTS;
+ *           otro código → AUTH_OTP_INVALID; al 5.º intento, AUTH_OTP_TOO_MANY_ATTEMPTS con 10 min
  *
  * La demora deja ver los estados de carga.
  */
@@ -96,6 +104,8 @@ const loginLocks = new Map<string, { failed: number; until?: number }>();
 
 /** Intentos fallidos de código por email (en memoria, se reinicia al recargar). */
 const otpAttempts = new Map<string, number>();
+/** Lo mismo para el código de Recuperar contraseña, que es aparte del de Crear cuenta. */
+const resetAttempts = new Map<string, number>();
 const OTP_MAX_ATTEMPTS = 5;
 
 export const handlers = [
@@ -155,5 +165,27 @@ export const handlers = [
     if (userOf(email) === "espera") return { ok: false, code: "AUTH_OTP_RESEND_TOO_SOON", extras: { retryAfterSeconds: 45 } };
     otpAttempts.delete(email);
     return ok({ retryAfterSeconds: 60 });
+  }),
+
+  // Recuperar contraseña (HU-02): el pedido responde igual con cualquier email, exista o no.
+  mockEndpoint(forgotPasswordEndpoint, ({ email }) => {
+    if (userOf(email) === "espera") return { ok: false, code: "AUTH_OTP_RESEND_TOO_SOON", extras: { retryAfterSeconds: 45 } };
+    if (userOf(email) === "caido") return { ok: false, code: "INTERNAL_ERROR" };
+    resetAttempts.delete(email);
+    return ok({ retryAfterSeconds: 60 });
+  }),
+
+  mockEndpoint(resetPasswordEndpoint, ({ email, code }) => {
+    if (userOf(email) === "bloqueado") return { ok: false, code: "AUTH_OTP_TOO_MANY_ATTEMPTS", extras: { retryAfterSeconds: 600 } };
+    if (code === MOCK_OTP_EXPIRED) return { ok: false, code: "AUTH_OTP_EXPIRED" };
+    if (code === MOCK_OTP_OK) {
+      resetAttempts.delete(email);
+      return ok({});
+    }
+    const attempts = (resetAttempts.get(email) ?? 0) + 1;
+    resetAttempts.set(email, attempts);
+    return attempts >= OTP_MAX_ATTEMPTS
+      ? { ok: false, code: "AUTH_OTP_TOO_MANY_ATTEMPTS", extras: { retryAfterSeconds: 600 } }
+      : { ok: false, code: "AUTH_OTP_INVALID" };
   }),
 ];
