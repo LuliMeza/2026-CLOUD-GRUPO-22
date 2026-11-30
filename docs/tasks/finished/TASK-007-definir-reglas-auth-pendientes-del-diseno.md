@@ -1,6 +1,6 @@
 # TASK-007: Definir reglas de autenticación que el diseño dejó abiertas
 
-Estado: En progreso
+Estado: Terminada
 Fecha: 2026-10-20
 Contexto de producto: HU-01 y [TASK-004](../finished/TASK-004-investigar-autenticacion-institucional.md). Las reglas de auth (respuestas y errores) pasan a los contratos de `packages/shared` ([TASK-014](./TASK-014-contratos-compartidos-y-catalogo-de-errores.md)).
 

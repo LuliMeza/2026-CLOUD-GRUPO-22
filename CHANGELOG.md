@@ -21,6 +21,11 @@
   API con msw para desarrollo (TASK-014).
 - Back: errores con `AppError` y respuesta Problem Details, y validación del cuerpo y la respuesta
   según el contrato con `@ContractRoute` (TASK-014).
+- Recuperar contraseña en dos pasos en `/recuperar-contrasena` (email, y código de 6 dígitos con
+  contraseña nueva), con sus contratos, mocks y el aviso al volver al login (TASK-008).
+- Política de contraseña (mínimo 8, sin reglas de composición) y bloqueo del login tras 5 intentos
+  fallidos por 15 minutos (TASK-007). El login acepta cualquier dominio; Crear cuenta solo
+  `@alu.frlp.utn.edu.ar` (TASK-016).
 - Design System: `Alert`, `Spinner`, `StepIndicator`, `PendingText`, `ResponsiveText`, estado de
   error de los campos e íconos sobre lucide-react (TASK-012, TASK-013).
 

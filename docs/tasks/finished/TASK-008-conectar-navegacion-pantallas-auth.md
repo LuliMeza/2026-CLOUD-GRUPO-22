@@ -1,6 +1,6 @@
 # TASK-008: Conectar la navegación entre las pantallas de autenticación
 
-Estado: En progreso
+Estado: Terminada
 Fecha: 2026-10-20
 Contexto de producto: HU-01 y [TASK-004](../finished/TASK-004-investigar-autenticacion-institucional.md). Las reglas de auth (respuestas y errores) pasan a los contratos de `packages/shared` ([TASK-014](./TASK-014-contratos-compartidos-y-catalogo-de-errores.md)).
 
@@ -68,8 +68,8 @@ Las dos últimas ya están conectadas entre artboards en el diseño.
 
 ## 6. Validaciones
 
-- [ ] Recorrer el flujo completo en modo Play del diseño.
-- [ ] Recorrer el flujo en `npm run dev:web` solo con teclado.
+- [x] Recorrer el flujo completo en modo Play del diseño (2026-11-30, sin hallazgos).
+- [x] Recorrer el flujo en `npm run dev:web` solo con teclado (2026-11-30, a mano, sin hallazgos).
 
 ## 7. Resultado
 
@@ -84,13 +84,13 @@ Hecho (2026-11-29), front primero:
   regenerado.
 - **Front**: ruta `/recuperar-contrasena` con sus dos pasos, aviso "Cambiaste tu contraseña" en el
   login al terminar, y mocks de msw para los dos endpoints. Se quitaron los `TODO(rutas)`.
-- **Verificado**: `npm test` de shared (37) y del api (26) y `npm run build` ok. **No verificado**: el
-  recorrido a mano en `npm run dev:web` ni el modo Play del diseño.
+- **Verificado**: `npm test` de shared (37) y del api (26) y `npm run build` ok. Lo manual se validó
+  después (ver abajo).
 
 Queda fuera, a propósito: la lógica real del back (el envío del código y el cambio de la
 contraseña), el destino después de ingresar según el rol (`TODO(auth)`, no hay pantallas de cada
 rol todavía) y los estados de error del paso 2 en el diseño: siguen el patrón de Crear cuenta y se
 resolvieron en el código (marcados "PENDIENTE de diseño").
 
-Pendiente: las dos validaciones de la sección 6 y revisar el desfase de la HU-02, que habla de
-"enlace con token" y esta implementación usa un código de 6 dígitos.
+Validado (2026-11-30): recorrido en Play del diseño y en `npm run dev:web` solo con teclado, sin
+hallazgos. La HU-02 se actualizó en Trello al código de 6 dígitos.
