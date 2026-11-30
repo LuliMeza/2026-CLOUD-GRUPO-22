@@ -77,7 +77,7 @@ export const ERROR_CATALOG = {
   AUTH_OTP_EXPIRED: {
     status: 410,
     title: "Código vencido",
-    description: "El código superó su vigencia (pendiente de definir, TASK-007). Hay que pedir uno nuevo.",
+    description: "El código superó su vigencia (pendiente de definir, TASK-017). Hay que pedir uno nuevo.",
   },
   AUTH_OTP_TOO_MANY_ATTEMPTS: {
     status: 429,

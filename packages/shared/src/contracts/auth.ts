@@ -70,7 +70,7 @@ export const resendCodeEndpoint = defineEndpoint({
   body: resendCodeSchema,
   successStatus: 202,
   response: z.object({
-    /** Segundos hasta que se pueda pedir otro, si la regla está definida (TASK-007). */
+    /** Segundos hasta que se pueda pedir otro, si la regla está definida (TASK-017). */
     retryAfterSeconds: z.number().int().positive().optional(),
   }),
   errors: ["AUTH_OTP_RESEND_TOO_SOON"],
