@@ -5,9 +5,13 @@ import {
   LOGIN_MAX_FAILED_ATTEMPTS,
   PASSWORD_MIN_LENGTH,
   REGISTER_ISSUES,
+  RESET_PASSWORD_ISSUES,
+  forgotPasswordSchema,
   loginSchema,
   registerFormSchema,
   registerSchema,
+  resetPasswordFormSchema,
+  resetPasswordSchema,
 } from "../src/index.js";
 
 /** Claves de error de un resultado de zod, por campo. */
@@ -20,9 +24,9 @@ describe("loginSchema", () => {
     expect(loginSchema.safeParse({ email: "tiago@alu.frlp.utn.edu.ar", password: "x", remember: false }).success).toBe(true);
   });
 
-  it("rechaza un email de otro dominio, aunque tenga formato válido (TASK-016)", () => {
-    for (const email of ["docente@frlp.utn.edu.ar", "lucas@gmail.com"]) {
-      expect(issues(loginSchema.safeParse({ email, password: "x", remember: true }))).toEqual(["email:emailNotStudent"]);
+  it("acepta el email de un usuario de otro dominio, dado de alta desde dentro (TASK-016, HU-02)", () => {
+    for (const email of ["jefe@frlp.utn.edu.ar", "autoridad@utn.edu.ar"]) {
+      expect(loginSchema.safeParse({ email, password: "x", remember: true }).success).toBe(true);
     }
   });
 
@@ -98,6 +102,44 @@ describe("política de contraseña (TASK-007)", () => {
 
   it("el login no exige largo: las cuentas ya creadas siguen entrando", () => {
     expect(loginSchema.safeParse({ email, password: "x", remember: false }).success).toBe(true);
+  });
+});
+
+describe("recuperar contraseña (HU-02, TASK-008)", () => {
+  const email = "jefe.depto@frlp.utn.edu.ar";
+  const body = { email, code: "482913", password: "12345678" };
+
+  it("escenario 1: el pedido acepta cualquier email con formato válido, de cualquier dominio", () => {
+    for (const e of [email, "tiago@alu.frlp.utn.edu.ar", "autoridad@utn.edu.ar"]) {
+      expect(forgotPasswordSchema.safeParse({ email: e }).success).toBe(true);
+    }
+  });
+
+  it("el pedido marca el email vacío y el mal escrito", () => {
+    expect(issues(forgotPasswordSchema.safeParse({ email: " " }))).toEqual(["email:emailRequired"]);
+    expect(issues(forgotPasswordSchema.safeParse({ email: "juan@gmail" }))).toEqual(["email:emailInvalid"]);
+  });
+
+  it("escenario 3: acepta el código de 6 dígitos con una contraseña de 8 caracteres o más", () => {
+    expect(resetPasswordSchema.safeParse(body).success).toBe(true);
+  });
+
+  it("escenario 2: rechaza un código que no tiene 6 dígitos", () => {
+    expect(issues(resetPasswordSchema.safeParse({ ...body, code: "48291" }))).toEqual(["code:codeFormat"]);
+    expect(issues(resetPasswordSchema.safeParse({ ...body, code: "" }))).toEqual(["code:codeRequired"]);
+  });
+
+  it("aplica la misma política de contraseña que Crear cuenta", () => {
+    expect(issues(resetPasswordSchema.safeParse({ ...body, password: "abc1234" }))).toEqual(["password:passwordTooShort"]);
+    expect(issues(resetPasswordSchema.safeParse({ ...body, password: "" }))).toEqual(["password:passwordRequired"]);
+  });
+
+  it("el formulario exige que las contraseñas coincidan y no lleva el email (viene del paso 1)", () => {
+    const form = { code: "482913", password: "12345678", passwordConfirm: "12345679" };
+    const r = resetPasswordFormSchema.safeParse(form);
+    expect(issues(r)).toEqual(["passwordConfirm:passwordMismatch"]);
+    for (const i of r.error?.issues ?? []) expect(RESET_PASSWORD_ISSUES).toContain(i.message);
+    expect(resetPasswordFormSchema.safeParse({ ...form, passwordConfirm: "12345678" }).success).toBe(true);
   });
 });
 

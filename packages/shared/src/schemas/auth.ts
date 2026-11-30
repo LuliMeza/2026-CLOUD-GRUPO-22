@@ -10,7 +10,11 @@ import { z } from "zod";
  * nunca toca este paquete, y una clave nueva obliga a los dos lados a manejarla.
  */
 
-/** Dominio de los emails de alumnos (HU-01). Es el único que admiten Crear cuenta y el login (TASK-016). */
+/**
+ * Dominio de los emails de alumnos (HU-01). Es el único que admite Crear cuenta. El login y la
+ * recuperación de contraseña aceptan cualquier email con formato válido, porque los jefes y
+ * autoridades se dan de alta desde dentro del sistema con otro dominio (TASK-016, HU-02).
+ */
 export const STUDENT_EMAIL_DOMAIN = "alu.frlp.utn.edu.ar";
 
 function isEmail(value: string): boolean {
@@ -43,13 +47,7 @@ export const LOGIN_MAX_FAILED_ATTEMPTS = 5;
 export const LOGIN_LOCK_SECONDS = 15 * 60;
 
 /** Claves que puede devolver la validación del login. */
-export const LOGIN_ISSUES = [
-  "emailRequired",
-  "emailIncompleteStudent",
-  "emailInvalid",
-  "emailNotStudent",
-  "passwordRequired",
-] as const;
+export const LOGIN_ISSUES = ["emailRequired", "emailIncompleteStudent", "emailInvalid", "passwordRequired"] as const;
 export type LoginIssue = (typeof LOGIN_ISSUES)[number];
 
 const issue = <T extends string>(key: T) => ({ message: key });
@@ -67,9 +65,6 @@ export const loginSchema = z.object({
         ctx.addIssue({ code: "custom", ...issue<LoginIssue>("emailIncompleteStudent") });
       } else if (!isEmail(email)) {
         ctx.addIssue({ code: "custom", ...issue<LoginIssue>("emailInvalid") });
-      } else if (!isStudentEmail(email)) {
-        // TASK-016: el login es solo para alumnos, igual que Crear cuenta.
-        ctx.addIssue({ code: "custom", ...issue<LoginIssue>("emailNotStudent") });
       }
     }),
   password: z.string().min(1, issue<LoginIssue>("passwordRequired")),
@@ -96,6 +91,12 @@ export const REGISTER_ISSUES = [
 ] as const;
 export type RegisterIssue = (typeof REGISTER_ISSUES)[number];
 
+/** La contraseña nueva de Crear cuenta y de Recuperar contraseña: mismo largo mínimo en los dos. */
+const passwordField = z
+  .string()
+  .min(1, required<RegisterIssue>("passwordRequired"))
+  .min(PASSWORD_MIN_LENGTH, issue<RegisterIssue>("passwordTooShort"));
+
 /** Cuerpo de `POST /auth/register`. */
 export const registerSchema = z.object({
   email: z
@@ -103,10 +104,7 @@ export const registerSchema = z.object({
     .trim()
     .min(1, required<RegisterIssue>("emailRequired"))
     .refine(isStudentEmail, issue<RegisterIssue>("emailNotStudent")),
-  password: z
-    .string()
-    .min(1, required<RegisterIssue>("passwordRequired"))
-    .min(PASSWORD_MIN_LENGTH, issue<RegisterIssue>("passwordTooShort")),
+  password: passwordField,
 });
 
 export type RegisterValues = z.infer<typeof registerSchema>;
@@ -139,15 +137,14 @@ const emailField = z
   .min(1, required<VerifyEmailIssue>("emailRequired"))
   .refine(isEmail, issue<VerifyEmailIssue>("emailInvalid"));
 
+const codeField = z
+  .string()
+  .trim()
+  .min(1, required<VerifyEmailIssue>("codeRequired"))
+  .regex(new RegExp(`^\\d{${OTP_LENGTH}}$`), issue<VerifyEmailIssue>("codeFormat"));
+
 /** Cuerpo de `POST /auth/verify-email` y formulario del paso 2 (el email viene del paso 1). */
-export const verifyEmailSchema = z.object({
-  email: emailField,
-  code: z
-    .string()
-    .trim()
-    .min(1, required<VerifyEmailIssue>("codeRequired"))
-    .regex(new RegExp(`^\\d{${OTP_LENGTH}}$`), issue<VerifyEmailIssue>("codeFormat")),
-});
+export const verifyEmailSchema = z.object({ email: emailField, code: codeField });
 
 export type VerifyEmailValues = z.infer<typeof verifyEmailSchema>;
 
@@ -155,3 +152,42 @@ export type VerifyEmailValues = z.infer<typeof verifyEmailSchema>;
 export const resendCodeSchema = z.object({ email: emailField });
 
 export type ResendCodeValues = z.infer<typeof resendCodeSchema>;
+
+/* ------------------------ Recuperar contraseña (HU-02) ------------------------ */
+
+/**
+ * Cuerpo de `POST /auth/forgot-password`: cualquier email con formato válido, de cualquier
+ * dominio (los jefes y autoridades también la recuperan). Es el mismo cuerpo que el reenvío del
+ * código, y comparte sus claves de error.
+ */
+export const forgotPasswordSchema = z.object({ email: emailField });
+
+export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
+
+/** Claves que puede devolver la validación del cambio de contraseña. */
+export const RESET_PASSWORD_ISSUES = [
+  ...VERIFY_EMAIL_ISSUES,
+  "passwordRequired",
+  "passwordTooShort",
+  "passwordMismatch",
+] as const;
+export type ResetPasswordIssue = (typeof RESET_PASSWORD_ISSUES)[number];
+
+/** Cuerpo de `POST /auth/reset-password`: el email del paso 1, el código y la contraseña nueva. */
+export const resetPasswordSchema = z.object({ email: emailField, code: codeField, password: passwordField });
+
+export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
+
+/**
+ * Formulario del paso 2 de Recuperar contraseña: el código, la contraseña nueva y "Repetí la
+ * contraseña" (que solo existe en el cliente). El email viene del paso 1.
+ */
+export const resetPasswordFormSchema = resetPasswordSchema
+  .omit({ email: true })
+  .extend({ passwordConfirm: z.string() })
+  .refine((v) => v.password === v.passwordConfirm, {
+    ...issue<ResetPasswordIssue>("passwordMismatch"),
+    path: ["passwordConfirm"],
+  });
+
+export type ResetPasswordFormValues = z.infer<typeof resetPasswordFormSchema>;

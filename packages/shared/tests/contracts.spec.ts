@@ -10,12 +10,15 @@ import {
   GLOBAL_ERRORS,
   LOGIN_ISSUES,
   REGISTER_ISSUES,
+  RESET_PASSWORD_ISSUES,
   VERIFY_EMAIL_ISSUES,
+  forgotPasswordEndpoint,
   loginEndpoint,
   problemFromZodError,
   registerEndpoint,
   renderApiDoc,
   resendCodeEndpoint,
+  resetPasswordEndpoint,
   verifyEmailEndpoint,
   type EndpointBody,
   type EndpointErrorCode,
@@ -51,6 +54,8 @@ describe("contratos", () => {
       [registerEndpoint, { email: "lucas@gmail.com", password: "" }, REGISTER_ISSUES],
       [verifyEmailEndpoint, { email: "x", code: "12a" }, VERIFY_EMAIL_ISSUES],
       [resendCodeEndpoint, { email: "" }, VERIFY_EMAIL_ISSUES],
+      [forgotPasswordEndpoint, { email: "" }, VERIFY_EMAIL_ISSUES],
+      [resetPasswordEndpoint, { email: "x", code: "12a", password: "" }, RESET_PASSWORD_ISSUES],
     ] as const;
     for (const [endpoint, body, keys] of cases) {
       const r = endpoint.body.safeParse(body);
@@ -64,6 +69,13 @@ describe("contratos", () => {
     const bad = verifyEmailEndpoint.body.safeParse({ email: "tiago@alu.frlp.utn.edu.ar", code: "48291" });
     expect(ok.success).toBe(true);
     expect(bad.error?.issues.map((i) => i.message)).toEqual(["codeFormat"]);
+  });
+
+  it("recuperar contraseña: el pedido no revela si la cuenta existe y el cambio reutiliza los errores del OTP", () => {
+    expect(forgotPasswordEndpoint.errors).not.toContain("AUTH_EMAIL_TAKEN");
+    expect(forgotPasswordEndpoint.successStatus).toBe(202);
+    expect(resetPasswordEndpoint.errors).toEqual(expect.arrayContaining(["AUTH_OTP_INVALID", "AUTH_OTP_EXPIRED", "AUTH_OTP_TOO_MANY_ATTEMPTS"]));
+    expect(resetPasswordEndpoint.method).toBe("POST");
   });
 
   it("los tipos salen del contrato", () => {

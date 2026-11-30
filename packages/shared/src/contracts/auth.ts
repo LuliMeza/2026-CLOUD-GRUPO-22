@@ -1,8 +1,10 @@
 import { z } from "zod";
 import {
+  forgotPasswordSchema,
   loginSchema,
   registerSchema,
   resendCodeSchema,
+  resetPasswordSchema,
   verifyEmailSchema,
 } from "../schemas/auth.js";
 import { defineEndpoint } from "./define.js";
@@ -74,5 +76,39 @@ export const resendCodeEndpoint = defineEndpoint({
   errors: ["AUTH_OTP_RESEND_TOO_SOON"],
 });
 
+export const forgotPasswordEndpoint = defineEndpoint({
+  id: "auth.forgotPassword",
+  method: "POST",
+  path: "/auth/forgot-password",
+  summary:
+    "Pide el código para restablecer la contraseña (paso 1 de 2). Acepta cualquier usuario registrado y responde igual exista o no la cuenta, para no revelar qué emails están registrados.",
+  body: forgotPasswordSchema,
+  successStatus: 202,
+  response: z.object({
+    /** Segundos hasta que se pueda pedir otro código. */
+    retryAfterSeconds: z.number().int().positive().optional(),
+  }),
+  errors: ["AUTH_OTP_RESEND_TOO_SOON"],
+});
+
+export const resetPasswordEndpoint = defineEndpoint({
+  id: "auth.resetPassword",
+  method: "POST",
+  path: "/auth/reset-password",
+  summary:
+    "Cambia la contraseña con el código (paso 2 de 2). No inicia sesión: el usuario ingresa con la contraseña nueva.",
+  body: resetPasswordSchema,
+  successStatus: 200,
+  response: z.object({}),
+  errors: ["AUTH_OTP_INVALID", "AUTH_OTP_EXPIRED", "AUTH_OTP_TOO_MANY_ATTEMPTS"],
+});
+
 /** Todos los contratos de auth, en el orden del flujo. */
-export const AUTH_ENDPOINTS = [loginEndpoint, registerEndpoint, verifyEmailEndpoint, resendCodeEndpoint] as const;
+export const AUTH_ENDPOINTS = [
+  loginEndpoint,
+  registerEndpoint,
+  verifyEmailEndpoint,
+  resendCodeEndpoint,
+  forgotPasswordEndpoint,
+  resetPasswordEndpoint,
+] as const;
