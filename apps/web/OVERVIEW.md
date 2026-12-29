@@ -11,12 +11,18 @@ defecto y el runtime de Node.js.
   `AuthHeader`/`AuthFooter`, `AuthAltAction`, `auth.css` y las rutas en `routes.ts`). `AuthShell`
   anima el cambio de contenido de la tarjeta (`contentKey`) y el layout centrado (`centered`)
   con Motion. El guion bajo hace que Next no la tome como ruta.
+- `src/app/_shell/`: layout de administrador, alumno y jefe (`AppShell`), con la navegación, el
+  encabezado y la protección por rol. Los ítems del menú de cada rol están en `nav-items.ts`.
+- `src/app/(admin)`, `(alumno)` y `(jefe)`: pantallas de cada rol. Las que faltan muestran
+  `PagePlaceholder`: la tarea que hace la pantalla reemplaza ese `page.tsx`. El layout ya pone el
+  `<main>` y el scroll; la pantalla empieza con `PageHeader`.
 - `src/styles/motion.ts`: curva y duraciones de las animaciones (Motion).
 - `src/services/`: acceso a la API. `api.ts` es el **cliente único** (`callEndpoint(contrato,
   cuerpo)`): cuerpo y respuesta tipados por el contrato de `@cloud-grupo-22/shared`, errores como
   `code` del catálogo (o `NETWORK_ERROR` si no hubo respuesta). Cada módulo expone sus llamadas
   (ej. `auth.ts`); `form-errors.ts` pasa los errores por campo del back al formulario.
-- `src/hooks/`: hooks reutilizables por módulo.
+- `src/hooks/`: hooks reutilizables. `useSession()` da el usuario que ingresó y `useDepartment()`,
+  el departamento elegido por el jefe (`departamentoId: null` son todos los suyos).
 - `src/types/`: contratos TypeScript del frontend.
 - `src/validations/`: textos de los errores de validación de cada formulario (las claves y los
   esquemas están en `@cloud-grupo-22/shared`).
@@ -37,6 +43,11 @@ defecto y el runtime de Node.js.
 - `/registro`: Crear cuenta en dos pasos en la misma página: 1) `POST /auth/register`;
   2) confirmar el email con el código (`POST /auth/verify-email`, `POST /auth/resend-code`).
   `/registro?paso=2&email=…` abre directo el paso 2 — ver TASK-013.
+- `/admin/*`, `/jefe/*` y las de alumno (`/inicio`, `/materias`, `/comisiones`, `/docentes`,
+  `/resumenes`, `/mis-aportes`): piden sesión con `GET /auth/me`. Sin sesión van a `/login`; con otro
+  rol, al inicio de ese rol. Es una ayuda de navegación: el permiso lo controla el back — ver TASK-019.
+- `/en-construccion`: destino de lo que no tiene pantalla (ayuda, perfil, notificaciones).
+- `/dev/componentes`: muestra de los componentes compartidos.
 - `NEXT_PUBLIC_API_URL`: URL pública del backend.
 - `NEXT_PUBLIC_API_MOCKING=enabled` (en `apps/web/.env.local`): activa los mocks de msw.
 
@@ -49,12 +60,17 @@ Con `NEXT_PUBLIC_API_MOCKING=enabled`. La lista completa está en el comentario 
 |---|---|---|
 | Login | contraseña `aulaclara` | Ingresa |
 | Login | `sin-verificar@…` / `bloqueado@…` / `caido@…` | Email sin confirmar / ingreso bloqueado / error del servidor |
+| Layouts | ingresar con `admin@…` / `jefe@…` / `jefe-uno@…` | Administrador / jefe con dos departamentos / jefe con uno |
+| Layouts | ingresar con cualquier otro email | Alumno |
 | Crear cuenta | `existe@…` / `dominio@…` / `caido@…` | Email ya registrado / dominio rechazado por el back / error del servidor |
 | Paso 2 (código) | `123456` | Código correcto |
 | Paso 2 (código) | `000000` | Código vencido |
 | Paso 2 (código) | cualquier otro | Incorrecto; al 5.º intento, bloqueado (10 min) |
 | Paso 2 | email `bloqueado@…` | Bloqueado sin espera conocida |
 | Paso 2 | email `espera@…` + "Reenviar código" | Reenviar demasiado pronto (45 s) |
+
+Después de ingresar hay que abrir la ruta a mano (ej. `/admin`): el login todavía no lleva al inicio
+de cada rol. La sesión simulada dura hasta "Cerrar sesión".
 
 Paso 2 directo: `/registro?paso=2&email=tiago.solis@alu.frlp.utn.edu.ar`.
 
