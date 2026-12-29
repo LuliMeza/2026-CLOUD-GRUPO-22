@@ -14,6 +14,7 @@
     "dev:web": "npm run dev --workspace=@cloud-grupo-22/web",
     "db:generate": "npm run db:generate --workspace=@cloud-grupo-22/api",
     "db:migrate": "npm run db:migrate --workspace=@cloud-grupo-22/api",
+    "db:deploy": "npm run db:deploy --workspace=@cloud-grupo-22/api",
     "db:studio": "npm run db:studio --workspace=@cloud-grupo-22/api",
     "build:shared": "npm run build --workspace=@cloud-grupo-22/shared",
     "dev:shared": "npm run dev --workspace=@cloud-grupo-22/shared"

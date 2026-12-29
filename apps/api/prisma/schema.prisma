@@ -1,10 +1,365 @@
+// Decisiones de este esquema: docs/tasks (TASK-018).
+// Las reglas marcadas con "CHECK" viven en la migración inicial, porque Prisma no las soporta acá.
+
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider   = "prisma-client"
+  output     = "../src/generated/prisma"
   engineType = "client"
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+// ---------------------------------- Enums ----------------------------------
+
+enum Rol {
+  ALUMNO
+  JEFE_DEPARTAMENTO
+  ADMINISTRADOR
+}
+
+enum Turno {
+  MANANA
+  TARDE
+  NOCHE
+}
+
+enum Cuatrimestre {
+  PRIMERO
+  SEGUNDO
+  ANUAL
+}
+
+enum EstadoCursada {
+  EN_CURSO
+  FINALIZADA
+}
+
+enum DiaSemana {
+  LUNES
+  MARTES
+  MIERCOLES
+  JUEVES
+  VIERNES
+  SABADO
+}
+
+enum RolDocente {
+  A_CARGO
+  JTP
+  AYUDANTE
+}
+
+enum EstadoExperiencia {
+  PUBLICADA
+  OCULTA
+}
+
+enum TipoResumen {
+  PDF
+  FOTO
+  DOCUMENTO
+  LINK
+}
+
+enum EstadoResumen {
+  EN_REVISION
+  PUBLICADO
+  NO_PUBLICADO
+}
+
+enum TipoReporte {
+  EXPERIENCIA
+  RESUMEN
+}
+
+enum EstadoReporte {
+  PENDIENTE
+  RESUELTO
+  DESCARTADO
+}
+
+enum TipoNotificacion {
+  REPORTE_NUEVO
+  RESUMEN_PARA_REVISAR
+  EXPERIENCIA_OCULTA
+  RESUMEN_NO_PUBLICADO
+}
+
+// ---------------------------------- Usuarios ----------------------------------
+
+model Usuario {
+  id                    String    @id @default(uuid())
+  /// Se guarda en minúsculas: la unicidad distingue mayúsculas.
+  email                 String    @unique
+  passwordHash          String    @map("password_hash")
+  rol                   Rol       @default(ALUMNO)
+  /// Opcionales porque el registro de alumnos solo pide email y contraseña.
+  nombre                String?
+  apellido              String?
+  activo                Boolean   @default(true)
+  emailVerificado       Boolean   @default(false) @map("email_verificado")
+  otpCodeHash           String?   @map("otp_code_hash")
+  otpExpiresAt          DateTime? @map("otp_expires_at") @db.Timestamptz(3)
+  otpAttempts           Int       @default(0) @map("otp_attempts")
+  /// Bloqueo por contraseñas incorrectas (TASK-007), independiente de los intentos del OTP.
+  loginIntentosFallidos Int       @default(0) @map("login_intentos_fallidos")
+  loginBloqueadoHasta   DateTime? @map("login_bloqueado_hasta") @db.Timestamptz(3)
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  departamentos  UsuarioDepartamento[]
+  experiencias   Experiencia[]
+  resumenes      Resumen[]
+  reportes       Reporte[]
+  notificaciones Notificacion[]
+
+  @@index([rol])
+  @@map("usuarios")
+}
+
+/// Tabla precargada: no se administra desde la app.
+model Departamento {
+  id     String @id @default(uuid())
+  nombre String @unique
+
+  jefes    UsuarioDepartamento[]
+  materias Materia[]
+
+  @@map("departamentos")
+}
+
+/// Departamentos a cargo de cada jefe.
+model UsuarioDepartamento {
+  usuarioId      String @map("usuario_id")
+  departamentoId String @map("departamento_id")
+
+  usuario      Usuario      @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  departamento Departamento @relation(fields: [departamentoId], references: [id], onDelete: Restrict)
+
+  @@id([usuarioId, departamentoId])
+  @@index([departamentoId])
+  @@map("usuarios_departamentos")
+}
+
+// ---------------------------------- Oferta académica ----------------------------------
+
+model Carrera {
+  id     String  @id @default(uuid())
+  nombre String  @unique
+  sigla  String?
+  activa Boolean @default(true)
+
+  materias   Materia[]
+  comisiones Comision[]
+
+  @@map("carreras")
+}
+
+model Materia {
+  id             String  @id @default(uuid())
+  nombre         String
+  carreraId      String  @map("carrera_id")
+  /// Año de la carrera, de 1 a 5 (CHECK).
+  anio           Int     @db.SmallInt
+  departamentoId String  @map("departamento_id")
+  activa         Boolean @default(true)
+
+  carrera      Carrera      @relation(fields: [carreraId], references: [id], onDelete: Restrict)
+  departamento Departamento @relation(fields: [departamentoId], references: [id], onDelete: Restrict)
+  cursadas     Cursada[]
+  resumenes    Resumen[]
+
+  @@unique([carreraId, nombre])
+  @@index([departamentoId])
+  @@map("materias")
+}
+
+/// Grupo de una carrera, en un año y un turno. Las materias se le suman con las cursadas.
+model Comision {
+  id        String @id @default(uuid())
+  nombre    String
+  carreraId String @map("carrera_id")
+  /// Año de la carrera, de 1 a 5 (CHECK).
+  anio      Int    @db.SmallInt
+  turno     Turno
+
+  carrera  Carrera   @relation(fields: [carreraId], references: [id], onDelete: Restrict)
+  cursadas Cursada[]
+
+  @@unique([carreraId, nombre])
+  @@map("comisiones")
+}
+
+model Docente {
+  id       String  @id @default(uuid())
+  nombre   String
+  apellido String
+  email    String?
+  activo   Boolean @default(true)
+
+  cursadas  CursadaDocente[]
+  resumenes Resumen[]
+
+  @@index([apellido, nombre])
+  @@map("docentes")
+}
+
+/// Una materia dictada en una comisión, en un ciclo lectivo y cuatrimestre.
+model Cursada {
+  id           String        @id @default(uuid())
+  materiaId    String        @map("materia_id")
+  comisionId   String        @map("comision_id")
+  /// Año calendario, por ejemplo 2026.
+  cicloLectivo Int           @map("ciclo_lectivo")
+  cuatrimestre Cuatrimestre
+  estado       EstadoCursada @default(EN_CURSO)
+
+  materia      Materia          @relation(fields: [materiaId], references: [id], onDelete: Restrict)
+  comision     Comision         @relation(fields: [comisionId], references: [id], onDelete: Restrict)
+  horarios     HorarioCursada[]
+  docentes     CursadaDocente[]
+  experiencias Experiencia[]
+
+  @@unique([materiaId, comisionId, cicloLectivo, cuatrimestre])
+  @@index([comisionId])
+  @@map("cursadas")
+}
+
+model HorarioCursada {
+  id        String    @id @default(uuid())
+  cursadaId String    @map("cursada_id")
+  dia       DiaSemana
+  /// Formato HH:mm de 24 horas, con desde anterior a hasta (CHECK).
+  horaDesde String    @map("hora_desde") @db.VarChar(5)
+  horaHasta String    @map("hora_hasta") @db.VarChar(5)
+
+  cursada Cursada @relation(fields: [cursadaId], references: [id], onDelete: Cascade)
+
+  @@unique([cursadaId, dia, horaDesde])
+  @@map("horarios_cursada")
+}
+
+model CursadaDocente {
+  cursadaId String     @map("cursada_id")
+  docenteId String     @map("docente_id")
+  rol       RolDocente
+
+  cursada Cursada @relation(fields: [cursadaId], references: [id], onDelete: Cascade)
+  docente Docente @relation(fields: [docenteId], references: [id], onDelete: Restrict)
+
+  @@id([cursadaId, docenteId])
+  @@index([docenteId])
+  @@map("cursadas_docentes")
+}
+
+// ---------------------------------- Aportes de alumnos ----------------------------------
+
+model Experiencia {
+  id                String            @id @default(uuid())
+  cursadaId         String            @map("cursada_id")
+  autorId           String            @map("autor_id")
+  /// Todos los puntajes van de 1 a 5 (CHECK). Solo el general es obligatorio.
+  puntajeGeneral    Int               @map("puntaje_general") @db.SmallInt
+  dificultad        Int?              @db.SmallInt
+  carga             Int?              @db.SmallInt
+  claridad          Int?              @db.SmallInt
+  examenesJustos    Int?              @map("examenes_justos") @db.SmallInt
+  presentaciones    Int?              @db.SmallInt
+  texto             String?
+  /// Si es true, la API nunca devuelve el autor (salvo a un administrador, para moderar).
+  anonima           Boolean           @default(true)
+  estado            EstadoExperiencia @default(PUBLICADA)
+  /// Por qué se ocultó y mensaje opcional para el autor.
+  motivoModeracion  String?           @map("motivo_moderacion")
+  mensajeModeracion String?           @map("mensaje_moderacion")
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  cursada  Cursada   @relation(fields: [cursadaId], references: [id], onDelete: Restrict)
+  autor    Usuario   @relation(fields: [autorId], references: [id], onDelete: Restrict)
+  reportes Reporte[]
+
+  @@unique([autorId, cursadaId])
+  @@index([cursadaId, estado])
+  @@map("experiencias")
+}
+
+model Resumen {
+  id                String        @id @default(uuid())
+  materiaId         String        @map("materia_id")
+  autorId           String        @map("autor_id")
+  titulo            String
+  tipo              TipoResumen
+  /// LINK lleva url. Los demás tipos llevan claveArchivo y tamanoBytes (CHECK).
+  url               String?
+  claveArchivo      String?       @map("clave_archivo")
+  tamanoBytes       Int?          @map("tamano_bytes")
+  /// Opcionales: si el material es de una cursada o de una cátedra en particular.
+  cicloLectivo      Int?          @map("ciclo_lectivo")
+  docenteId         String?       @map("docente_id")
+  /// Si es true, la API nunca devuelve el autor (salvo a un administrador, para moderar).
+  anonimo           Boolean       @default(true)
+  descargas         Int           @default(0)
+  /// Nada se publica sin que lo revise un administrador.
+  estado            EstadoResumen @default(EN_REVISION)
+  /// Por qué no se publicó y mensaje opcional para el autor.
+  motivoModeracion  String?       @map("motivo_moderacion")
+  mensajeModeracion String?       @map("mensaje_moderacion")
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  materia  Materia   @relation(fields: [materiaId], references: [id], onDelete: Restrict)
+  autor    Usuario   @relation(fields: [autorId], references: [id], onDelete: Restrict)
+  docente  Docente?  @relation(fields: [docenteId], references: [id], onDelete: Restrict)
+  reportes Reporte[]
+
+  @@index([materiaId, estado])
+  @@index([estado, createdAt])
+  @@index([autorId])
+  @@index([docenteId])
+  @@map("resumenes")
+}
+
+// ---------------------------------- Moderación ----------------------------------
+
+/// Apunta a una experiencia o a un resumen, según su tipo (CHECK).
+model Reporte {
+  id            String        @id @default(uuid())
+  autorId       String        @map("autor_id")
+  tipo          TipoReporte
+  experienciaId String?       @map("experiencia_id")
+  resumenId     String?       @map("resumen_id")
+  motivo        String
+  estado        EstadoReporte @default(PENDIENTE)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  autor       Usuario      @relation(fields: [autorId], references: [id], onDelete: Restrict)
+  experiencia Experiencia? @relation(fields: [experienciaId], references: [id], onDelete: Cascade)
+  resumen     Resumen?     @relation(fields: [resumenId], references: [id], onDelete: Cascade)
+
+  // Nadie reporta dos veces lo mismo. Los NULL no cuentan como repetidos en PostgreSQL.
+  @@unique([autorId, experienciaId])
+  @@unique([autorId, resumenId])
+  @@index([experienciaId])
+  @@index([resumenId])
+  @@index([estado, createdAt])
+  @@map("reportes")
+}
+
+model Notificacion {
+  id        String           @id @default(uuid())
+  usuarioId String           @map("usuario_id")
+  tipo      TipoNotificacion
+  mensaje   String
+  leida     Boolean          @default(false)
+  fecha     DateTime         @default(now()) @db.Timestamptz(3)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, leida, fecha])
+  @@map("notificaciones")
 }
