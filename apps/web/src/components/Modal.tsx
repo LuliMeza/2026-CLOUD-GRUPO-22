@@ -24,7 +24,7 @@ interface ModalProps {
 
 /**
  * Popup sobre <dialog>: el navegador atrapa el foco, deja inactivo lo de atrás y devuelve el foco
- * al cerrar. Al abrir, el foco va al primer campo; si no hay, al primer botón.
+ * al cerrar. Al abrir, el foco va al primer campo editable; si no hay, al primer botón.
  */
 export function Modal({ open, onClose, title, description, children, footer, confirm = false }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -36,7 +36,7 @@ export function Modal({ open, onClose, title, description, children, footer, con
     if (!dialog) return;
     if (open && !dialog.open) {
       dialog.showModal();
-      dialog.querySelector<HTMLElement>(".ac-modal__body :is(input, select, textarea):not(:disabled)")?.focus();
+      dialog.querySelector<HTMLElement>(".ac-modal__body :is(input, select, textarea):not(:disabled, [readonly])")?.focus();
     } else if (!open && dialog.open) {
       dialog.close();
     }
