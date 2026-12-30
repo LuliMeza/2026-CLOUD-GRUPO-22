@@ -9,8 +9,10 @@ import "./ds.css";
  * - `ghost`: sin fondo ni borde.
  * - `accent`: acción principal dentro de un aviso de tono accent (ej. Alert "sin confirmar").
  * - `outline`: transparente con borde; para acciones secundarias sobre un fondo teñido.
+ * - `danger`: confirma algo que no se puede deshacer (ej. "Eliminar materia" en un Modal).
+ * - `dangerSoft`: abre una baja, que después se confirma.
  */
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "accent" | "outline";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "accent" | "outline" | "danger" | "dangerSoft";
 /** `md`: 44 px y texto de 13 px (default). `lg`: 48 px y texto de 15 px (formularios). */
 export type ButtonSize = "md" | "lg";
 

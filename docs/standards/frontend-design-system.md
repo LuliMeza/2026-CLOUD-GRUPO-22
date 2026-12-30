@@ -14,7 +14,8 @@ está hecha y vive en:
   `.ac-panel`, `.ac-field`, `.ac-checkbox`, `.ac-icon-btn`, `.ac-alert`, `.ac-spinner`, `.ac-steps`,
   `.ac-pending`, `.ac-text-long` / `.ac-text-short`).
 - `apps/web/src/components/{Alert,Button,Badge,Card,Panel,TextField,PasswordField,Checkbox,PendingText,ResponsiveText,Spinner,StepIndicator,ThemeToggle}.tsx`
-  — los componentes de React sobre esas clases (`theme.ts`: tema día/noche).
+  — los componentes de React sobre esas clases (`theme.ts`: tema día/noche). Los de listados,
+  popups y menús están más abajo. Todos se ven en `/dev/componentes`.
 - `apps/web/src/components/icons.tsx` — íconos del sistema sobre `lucide-react`: fija 20 px, trazo
   1,8 y `aria-hidden`. La app importa los íconos siempre desde acá, nunca directo de la librería.
 
@@ -43,6 +44,24 @@ está hecha y vive en:
 - `Panel glass="strong"`: vidrio casi opaco (`--glass-bg-strong`, `--glass-blur-strong`) para
   formularios largos sobre la ilustración; con vidrio fuerte el texto secundario va en
   `--ink-muted`.
+
+## Componentes de las pantallas con sesión
+
+Ejemplo completo de un ABMC: `apps/web/src/app/dev/componentes/ComponentGallery.tsx`.
+
+- `PageHeader`: título (`<h1>`), bajada y acción principal. Es lo primero de cada pantalla.
+- `FilterBar` con `SearchField` y `Select`: filtran al cambiar y vuelven a la página 1. La ✕ limpia
+  todo y se deshabilita si no hay filtros.
+- `Table`: cada fila es una tarjeta. La primera columna es el nombre y va sin `label`. Se apila según
+  el ancho del listado (`stackBelow`). `compact` es para las colas de moderación.
+- `IconButton`: `label` dice sobre qué actúa ("Editar Análisis Matemático I"); `tooltip`, el texto corto.
+- `Pagination`: al pie, siempre. `EmptyState`: sin datos, con una salida. `Loading`: mientras carga.
+- `Modal`: formularios, y confirmaciones con `confirm`. No cierra con un clic afuera. El fondo usa el
+  token `--overlay`.
+- `Button`: `dangerSoft` abre una baja y `danger` la confirma.
+- `Menu`: menú flotante con teclado. Para elegir un valor en un formulario va `Select`.
+- `Chip`: rol o estado (`neutral`, `outline`, `warning`, `danger`). `Badge` queda para la valoración.
+- `ScrollArea`: solo si una parte de la pantalla se desliza aparte; los layouts ya deslizan el contenido.
 
 ## Animaciones (Motion)
 

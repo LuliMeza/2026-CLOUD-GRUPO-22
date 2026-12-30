@@ -1,6 +1,8 @@
 import {
   forgotPasswordEndpoint,
   loginEndpoint,
+  logoutEndpoint,
+  meEndpoint,
   registerEndpoint,
   resendCodeEndpoint,
   resetPasswordEndpoint,
@@ -32,3 +34,8 @@ export const resendCode = (values: ResendCodeValues) => callEndpoint(resendCodeE
 export const forgotPassword = (values: ForgotPasswordValues) => callEndpoint(forgotPasswordEndpoint, values);
 
 export const resetPassword = (values: ResetPasswordValues) => callEndpoint(resetPasswordEndpoint, values);
+
+/** El usuario de la sesión. Sin sesión no vuelve: el cliente HTTP lleva al login. */
+export const getCurrentUser = () => callEndpoint(meEndpoint, {});
+
+export const logout = () => callEndpoint(logoutEndpoint, {});
