@@ -63,6 +63,12 @@ export const ERROR_CATALOG = {
     description: "No hay sesión o ya venció. El cliente lleva al login desde cualquier pantalla.",
   },
 
+  AUTH_FORBIDDEN: {
+    status: 403,
+    title: "Sin permiso",
+    description: "Hay sesión, pero el rol del usuario no puede hacer esta operación.",
+  },
+
   /* ------------------------------ Crear cuenta ------------------------------ */
   AUTH_EMAIL_DOMAIN_NOT_ALLOWED: {
     status: 400,
@@ -95,6 +101,28 @@ export const ERROR_CATALOG = {
     status: 429,
     title: "Reenvío demasiado seguido",
     description: "Se pidió otro código antes de que termine la espera. Trae `retryAfterSeconds` cuando se conoce la espera.",
+  },
+
+  /* -------------------------------- Materias -------------------------------- */
+  MATERIA_NOT_FOUND: {
+    status: 404,
+    title: "Materia inexistente",
+    description: "No hay ninguna materia con ese id, por ejemplo porque otro administrador la eliminó.",
+  },
+  MATERIA_NAME_TAKEN: {
+    status: 409,
+    title: "Nombre de materia repetido",
+    description: "La carrera ya tiene una materia con ese nombre, activa o no. El front lo muestra en el campo nombre.",
+  },
+  MATERIA_CARRERA_LOCKED: {
+    status: 409,
+    title: "Carrera bloqueada",
+    description: "Se quiso cambiar la carrera de una materia que ya tiene cursadas.",
+  },
+  MATERIA_IN_USE: {
+    status: 409,
+    title: "Materia en uso",
+    description: "Se quiso eliminar una materia con cursadas o resúmenes. Hay que desactivarla.",
   },
 } as const satisfies Record<string, ErrorDefinition>;
 

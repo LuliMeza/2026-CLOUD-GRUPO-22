@@ -19,10 +19,11 @@ export interface EndpointContract<
   /** Identificador estable, ej. `auth.login`. */
   id: string;
   method: HttpMethod;
-  /** Ruta relativa a la URL de la API, ej. `/auth/login`. */
+  /** Ruta relativa a la URL de la API, ej. `/auth/login` o `/materias/:id`. */
   path: string;
   /** Qué hace, en una línea. */
   summary: string;
+  /** Cuerpo del pedido. En un GET son los parámetros de la query. */
   body: TBody;
   /** Status HTTP de la respuesta correcta. */
   successStatus: number;
