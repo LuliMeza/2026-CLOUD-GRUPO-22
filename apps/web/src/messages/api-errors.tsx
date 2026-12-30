@@ -84,6 +84,12 @@ export const API_ERROR_MESSAGES = {
     title: "Tu sesión venció",
     description: "Volvé a ingresar para seguir.",
   },
+  AUTH_FORBIDDEN: {
+    tone: "danger",
+    // PENDIENTE de diseño
+    title: "No tenés permiso para hacer esto",
+    description: "Si creés que es un error, hablá con un administrador.",
+  },
   AUTH_INVALID_CREDENTIALS: {
     tone: "danger",
     title: "El email o la contraseña no son correctos",
@@ -159,6 +165,28 @@ export const API_ERROR_MESSAGES = {
     // PENDIENTE de diseño: el diseño solo muestra el botón deshabilitado con la espera.
     title: "Esperá un momento para pedir otro código",
     description: (ctx) => <>Podés pedir otro en {wait(ctx)}.</>,
+  },
+
+  // PENDIENTES de diseño (TASK-020)
+  MATERIA_NOT_FOUND: {
+    tone: "danger",
+    title: "Esta materia ya no existe",
+    description: "Puede que otro administrador la haya eliminado.",
+  },
+  MATERIA_NAME_TAKEN: {
+    tone: "danger",
+    // Se muestra como error del campo nombre (MATERIA_MESSAGES.nombreTaken).
+    title: "Ya hay una materia con ese nombre en la carrera",
+  },
+  MATERIA_CARRERA_LOCKED: {
+    tone: "danger",
+    title: "No se puede cambiar la carrera",
+    description: "La materia ya tiene cursadas. Cerrá y volvé a abrir la edición para ver los datos actuales.",
+  },
+  MATERIA_IN_USE: {
+    tone: "danger",
+    title: "No se puede eliminar esta materia",
+    description: "Ya tiene cursadas o resúmenes.",
   },
 } as const satisfies Record<ErrorCode | ClientErrorCode, ErrorCopy>;
 
