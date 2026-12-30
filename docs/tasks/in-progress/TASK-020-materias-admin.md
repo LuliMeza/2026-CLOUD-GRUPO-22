@@ -1,6 +1,6 @@
 # TASK-020: Materias (administrador)
 
-Estado: Pendiente de aprobación
+Estado: En curso (aprobada por Lucía el 2026-12-30)
 Fecha: 2026-12-30
 Contexto de producto: tarea L3 del plan de trabajo del TP. Es el primer ABMC: Carreras, Comisiones y
 Docentes (C2, C3 y C4) copian su estructura.
@@ -120,6 +120,7 @@ Responde 200 con `{}`, porque el cliente HTTP espera siempre un JSON.
 - **Los contratos suman parámetros de ruta y de consulta.** Hoy solo hay endpoints con cuerpo. En un `GET`,
   el cliente manda el cuerpo del contrato como query, que es como ya lo lee el back. El id de la ruta va
   aparte: `callEndpoint(contrato, cuerpo, { id })`.
+- **Los filtros y la página se guardan en la URL**, así se conservan al recargar o al volver del detalle.
 - **Validación con zod y errores con Problem Details**, no `class-validator` como dice el plan: es lo que
   usa el repo desde TASK-014.
 
@@ -141,11 +142,11 @@ Responde 200 con `{}`, porque el cliente HTTP espera siempre un JSON.
 
 Contrato y front:
 
-- [ ] Se puede crear, filtrar, editar, desactivar, reactivar y eliminar una materia con la API simulada.
-- [ ] Cada filtro vuelve a la página 1 y ✕ los limpia todos.
-- [ ] El popup marca el error en el campo que corresponde, también si lo devuelve el back.
-- [ ] Una materia en uso ofrece desactivar y no eliminar; con cursadas, la carrera no se puede cambiar.
-- [ ] Carga, error con reintento y listado vacío tienen su estado.
+- [x] Se puede crear, filtrar, editar, desactivar, reactivar y eliminar una materia con la API simulada.
+- [x] Cada filtro vuelve a la página 1 y ✕ los limpia todos.
+- [x] El popup marca el error en el campo que corresponde, también si lo devuelve el back.
+- [x] Una materia en uso ofrece desactivar y no eliminar; con cursadas, la carrera no se puede cambiar.
+- [x] Carga, error con reintento y listado vacío tienen su estado.
 - [ ] Coincide con el diseño en 1440, 768 y 390 px, y cumple el checklist WCAG del proyecto.
 
 Back:
@@ -159,4 +160,13 @@ En las dos: `npm run build` y `npm test` pasan.
 
 ## 8. Resultado
 
-Pendiente.
+**Contrato y front: hechos.** Falta que Lucía los compare con el diseño. El back está pendiente.
+
+- Probado en Chromium con la API simulada: alta, edición, baja, reactivación, filtros, errores y foco, sin
+  fallos. Sin desborde entre 320 y 1440 px, contraste mínimo 5,01 en los dos temas. Falta probar en Safari,
+  Firefox y con lector de pantalla.
+- Reutilizable en los demás ABMC: `useApi`, `useListFilters`, `paginationQuery`, `paginated` y
+  `mockEndpoint`. El módulo a copiar es `apps/web/src/app/(admin)/admin/materias/`.
+- `Modal` ahora saltea los campos de solo lectura al poner el foco inicial.
+- Sin definir en el diseño: un aviso de éxito al crear. Hoy el popup se cierra y el listado se actualiza,
+  pero la materia nueva puede quedar en otra página.
