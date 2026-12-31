@@ -2,6 +2,23 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 import { AlertCircleIcon } from "./icons";
 import "./ds.css";
 
+/** Ayuda o error debajo de un campo. El error reemplaza a la ayuda. */
+export function FieldMessage({ id, helper, error }: { id: string; helper?: ReactNode; error?: ReactNode }) {
+  if (error) {
+    return (
+      <p id={`${id}-error`} className="ac-field__error">
+        <AlertCircleIcon className="ac-field__error-icon" width={16} height={16} strokeWidth={2} />
+        <span>{error}</span>
+      </p>
+    );
+  }
+  return helper ? (
+    <p id={`${id}-help`} className="ac-field__helper">
+      {helper}
+    </p>
+  ) : null;
+}
+
 export interface TextFieldProps extends Omit<ComponentPropsWithRef<"input">, "id"> {
   /** Obligatorio: lo usan el <label for> y el aria-describedby. */
   id: string;
@@ -67,16 +84,7 @@ export function TextField({
         />
         {trailing}
       </div>
-      {hasError ? (
-        <p id={errorId} className="ac-field__error">
-          <AlertCircleIcon className="ac-field__error-icon" width={16} height={16} strokeWidth={2} />
-          <span>{error}</span>
-        </p>
-      ) : helper ? (
-        <p id={helperId} className="ac-field__helper">
-          {helper}
-        </p>
-      ) : null}
+      <FieldMessage id={id} helper={helper} error={error} />
     </div>
   );
 }

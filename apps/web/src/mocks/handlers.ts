@@ -7,6 +7,8 @@ import {
   OTP_LOCK_SECONDS,
   OTP_MAX_ATTEMPTS,
   OTP_RESEND_SECONDS,
+  logoutEndpoint,
+  meEndpoint,
   PROBLEM_CONTENT_TYPE,
   problem,
   problemFromZodError,
@@ -18,6 +20,7 @@ import {
   type EndpointContract,
   type EndpointErrorCode,
   type EndpointResponse,
+  type CurrentUser,
   type Problem,
   type ProblemExtras,
 } from "@cloud-grupo-22/shared";
@@ -38,6 +41,11 @@ import {
  *   caido@…          → INTERNAL_ERROR
  *   otro             → ok con la contraseña "aulaclara"; si no, AUTH_INVALID_CREDENTIALS;
  *                      al 5.º intento fallido seguido, AUTH_LOGIN_LOCKED con 15 min de espera
+ *   El rol sale del email: admin@… → administrador; jefe@… → jefe con dos departamentos;
+ *   jefe-uno@… → jefe con uno solo; otro → alumno.
+ *
+ * SESIÓN (se guarda en localStorage, así sobrevive a una recarga)
+ *   sin ingresar     → AUTH_SESSION_REQUIRED, y el cliente lleva al login
  *
  * CREAR CUENTA (el cliente ya rechaza emails que no son @alu.frlp.utn.edu.ar)
  *   existe@…         → AUTH_EMAIL_TAKEN
@@ -87,9 +95,10 @@ const METHODS = { GET: http.get, POST: http.post, PUT: http.put, PATCH: http.pat
 function mockEndpoint<C extends EndpointContract>(
   contract: C,
   resolve: (body: EndpointBody<C>) => MockReply<C>,
+  delayMs = 1200,
 ) {
   return METHODS[contract.method](`${API_URL}${contract.path}`, async ({ request }) => {
-    await delay(1200);
+    await delay(delayMs);
     const raw: unknown = await request.json().catch(() => ({}));
     const parsed = contract.body.safeParse(raw);
     if (!parsed.success) return problemResponse(problemFromZodError(parsed.error));
@@ -98,6 +107,27 @@ function mockEndpoint<C extends EndpointContract>(
     if (reply.ok) return HttpResponse.json(contract.response.parse(reply.data) as Record<string, unknown>, { status: contract.successStatus });
     return problemResponse(problem(reply.code, reply.extras));
   });
+}
+
+const SESSION_KEY = "aula-clara-mock-session";
+
+const DEPARTAMENTOS = [
+  { id: "sistemas", nombre: "Sistemas" },
+  { id: "basicas", nombre: "Ciencias Básicas" },
+];
+
+/** Usuario simulado para un email: el rol sale de la parte antes de @. */
+function mockUser(email: string): CurrentUser {
+  switch (userOf(email)) {
+    case "admin":
+      return { email, role: "admin", nombre: "Ana", apellido: "Administradora", departamentos: [] };
+    case "jefe":
+      return { email, role: "jefe", nombre: "Julio", apellido: "Jefe", departamentos: DEPARTAMENTOS };
+    case "jefe-uno":
+      return { email, role: "jefe", nombre: "Julia", apellido: "Jefa", departamentos: DEPARTAMENTOS.slice(0, 1) };
+    default:
+      return { email, role: "alumno", nombre: null, apellido: null, departamentos: [] };
+  }
 }
 
 const userOf = (email: string) => email.split("@")[0]?.toLowerCase() ?? "";
@@ -134,8 +164,27 @@ export const handlers = [
       return { ok: false, code: "AUTH_LOGIN_LOCKED", extras: { retryAfterSeconds: LOGIN_LOCK_SECONDS } };
     }
     loginLocks.delete(email);
-    return ok({ user: { email, role: "alumno" } });
+    localStorage.setItem(SESSION_KEY, email);
+    return ok({ user: { email, role: mockUser(email).role } });
   }),
+
+  mockEndpoint(
+    meEndpoint,
+    () => {
+      const email = localStorage.getItem(SESSION_KEY);
+      return email ? ok({ user: mockUser(email) }) : { ok: false, code: "AUTH_SESSION_REQUIRED" };
+    },
+    300,
+  ),
+
+  mockEndpoint(
+    logoutEndpoint,
+    () => {
+      localStorage.removeItem(SESSION_KEY);
+      return ok({});
+    },
+    300,
+  ),
 
   mockEndpoint(registerEndpoint, ({ email }) => {
     switch (userOf(email)) {
@@ -154,6 +203,7 @@ export const handlers = [
     if (code === MOCK_OTP_EXPIRED) return { ok: false, code: "AUTH_OTP_EXPIRED" };
     if (code === MOCK_OTP_OK) {
       otpAttempts.delete(email);
+      localStorage.setItem(SESSION_KEY, email);
       return ok({ user: { email, role: "alumno" } });
     }
     const attempts = (otpAttempts.get(email) ?? 0) + 1;

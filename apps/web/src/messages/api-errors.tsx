@@ -83,6 +83,12 @@ export const API_ERROR_MESSAGES = {
     description: "Intentá de nuevo en unos minutos.",
   },
 
+  AUTH_SESSION_REQUIRED: {
+    tone: "warning",
+    // PENDIENTE de diseño: casi no se ve, porque el cliente HTTP lleva al login.
+    title: "Tu sesión venció",
+    description: "Volvé a ingresar para seguir.",
+  },
   AUTH_INVALID_CREDENTIALS: {
     tone: "danger",
     title: "El email o la contraseña no son correctos",

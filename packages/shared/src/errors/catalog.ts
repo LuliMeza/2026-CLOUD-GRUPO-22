@@ -56,6 +56,13 @@ export const ERROR_CATALOG = {
       "5 intentos fallidos seguidos con el mismo email bloquean el ingreso por 15 minutos. Trae `retryAfterSeconds` (y el header `Retry-After`) con lo que falta.",
   },
 
+  /* --------------------------------- Sesión --------------------------------- */
+  AUTH_SESSION_REQUIRED: {
+    status: 401,
+    title: "Sesión requerida",
+    description: "No hay sesión o ya venció. El cliente lleva al login desde cualquier pantalla.",
+  },
+
   /* ------------------------------ Crear cuenta ------------------------------ */
   AUTH_EMAIL_DOMAIN_NOT_ALLOWED: {
     status: 400,

@@ -103,6 +103,38 @@ export const resetPasswordEndpoint = defineEndpoint({
   errors: ["AUTH_OTP_INVALID", "AUTH_OTP_EXPIRED", "AUTH_OTP_TOO_MANY_ATTEMPTS"],
 });
 
+/** El usuario de la sesión, con lo que necesitan los layouts. */
+export const currentUserSchema = sessionUserSchema.extend({
+  /** `null` en los alumnos que todavía no lo cargaron: el registro solo pide email y contraseña. */
+  nombre: z.string().nullable(),
+  apellido: z.string().nullable(),
+  /** Departamentos a cargo; vacío si el usuario no es jefe. */
+  departamentos: z.array(z.object({ id: z.string(), nombre: z.string() })),
+});
+export type CurrentUser = z.infer<typeof currentUserSchema>;
+
+export const meEndpoint = defineEndpoint({
+  id: "auth.me",
+  method: "GET",
+  path: "/auth/me",
+  summary: "Devuelve el usuario de la sesión, con sus departamentos si es jefe.",
+  body: z.object({}),
+  successStatus: 200,
+  response: z.object({ user: currentUserSchema }),
+  errors: ["AUTH_SESSION_REQUIRED"],
+});
+
+export const logoutEndpoint = defineEndpoint({
+  id: "auth.logout",
+  method: "POST",
+  path: "/auth/logout",
+  summary: "Cierra la sesión y borra la cookie. Responde igual si ya no había sesión.",
+  body: z.object({}),
+  successStatus: 200,
+  response: z.object({}),
+  errors: [],
+});
+
 /** Todos los contratos de auth, en el orden del flujo. */
 export const AUTH_ENDPOINTS = [
   loginEndpoint,
@@ -111,4 +143,6 @@ export const AUTH_ENDPOINTS = [
   resendCodeEndpoint,
   forgotPasswordEndpoint,
   resetPasswordEndpoint,
+  meEndpoint,
+  logoutEndpoint,
 ] as const;

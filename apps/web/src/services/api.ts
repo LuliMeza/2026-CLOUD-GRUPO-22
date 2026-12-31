@@ -16,6 +16,7 @@ import {
  *   ser uno de los declarados en el contrato. Si el back manda algo fuera de contrato (otro
  *   código, un HTML de un proxy, un JSON que no es Problem), se trata como INTERNAL_ERROR y
  *   se avisa en la consola de desarrollo.
+ * - AUTH_SESSION_REQUIRED no llega a la pantalla: lleva al login.
  * - Sin respuesta (sin red, CORS, servidor caído) devuelve NETWORK_ERROR, que no es del
  *   catálogo porque no lo manda el back.
  */
@@ -29,6 +30,7 @@ export type ApiResult<C extends EndpointContract> =
   | { ok: false; code: EndpointErrorCode<C> | ClientErrorCode; problem: Problem | null };
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
+const LOGIN_PATH = "/login";
 const isDev = process.env.NODE_ENV !== "production";
 
 function outOfContract<C extends EndpointContract>(contract: C, reason: string, detail?: unknown): ApiResult<C> {
@@ -65,6 +67,13 @@ export async function callEndpoint<C extends EndpointContract>(contract: C, body
   }
 
   const p = parseProblem(json);
+  // Sin sesión o vencida: al login desde cualquier pantalla. Se mira el código y no el status,
+  // porque el login también responde 401. La recarga completa descarta los datos del usuario
+  // anterior; la promesa queda pendiente para que la pantalla no muestre un error al irse.
+  if (p?.code === "AUTH_SESSION_REQUIRED" && typeof window !== "undefined") {
+    window.location.replace(LOGIN_PATH);
+    return new Promise<never>(() => {});
+  }
   if (!p) return outOfContract(contract, `status ${response.status} sin Problem Details`, json);
   if (!(contract.errors as readonly string[]).includes(p.code)) {
     return outOfContract(contract, `código ${p.code} no declarado en el contrato`, p);
