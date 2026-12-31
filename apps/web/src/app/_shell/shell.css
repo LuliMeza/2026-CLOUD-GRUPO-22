@@ -1,0 +1,385 @@
+/* Layouts de admin, alumno y jefe. Desktop desde 1024 px, tablet desde 768, mobile abajo.
+   La navegación y el encabezado quedan fijos; se desliza el contenido. */
+
+.shell {
+  display: flex;
+  gap: var(--space-6);
+  height: 100dvh;
+  padding: var(--space-6);
+  background: var(--surface-100);
+  color: var(--ink);
+}
+.shell__column {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.shell__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  /* Pisa el ancho y el margen de `main` en globals.css. La barra queda en el margen de afuera. */
+  width: auto;
+  margin: 0 -12px 0 0;
+  padding: 0 12px 0 0;
+}
+.shell__main > * { flex-shrink: 0; }
+.shell__main:focus-visible { outline-offset: -2px; }
+
+.shell__skip {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 20;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.shell__skip:focus { transform: none; }
+.shell__skip:hover { color: var(--on-primary); }
+
+/* Cargando la sesión, o con un error al pedirla */
+.shell-status {
+  display: grid;
+  place-content: center;
+  min-height: 100dvh;
+  padding: var(--space-4);
+}
+
+/* ---------- Marca ---------- */
+
+.shell-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-2);
+}
+.shell-brand__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-100);
+  color: var(--ink-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+.shell-brand__name {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.25rem;
+  font-weight: 700;
+}
+.shell-brand__utn { color: var(--primary); }
+.shell-side .shell-brand__utn { display: block; }
+
+/* ---------- Barra lateral ---------- */
+
+.shell-side {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 248px;
+  padding: var(--space-6) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--shadow-sm);
+}
+.shell-side > * { flex-shrink: 0; }
+.shell-side__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: auto;
+}
+.shell-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.shell-nav__title {
+  padding: 0 var(--space-3);
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.shell-nav__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+.shell-nav__item > svg { flex-shrink: 0; }
+.shell-nav__item:hover {
+  background: var(--surface-300);
+  color: var(--ink);
+}
+.shell-nav__item[aria-current="page"],
+.shell-nav__item--active {
+  background: var(--surface-300);
+  color: var(--ink);
+  font-weight: 600;
+}
+.shell-nav__item[aria-current="page"] > svg,
+.shell-nav__item--active > svg { color: var(--accent); }
+.shell-nav__label--short,
+.shell-nav__item--help { display: none; }
+.shell-nav--secondary {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+/* Alumno y jefe no tienen configuración: en desktop no queda nada que separar. */
+.shell-nav--secondary:not(:has(> :nth-child(2))) { display: none; }
+
+.shell-help {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-300);
+}
+.shell-help__title,
+.shell-help__text { margin: 0; }
+.shell-help__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+.shell-help__title > svg { flex-shrink: 0; color: var(--accent); }
+.shell-help__text {
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.1875rem;
+}
+
+.shell-bottom { display: none; }
+
+/* ---------- Encabezado ---------- */
+
+.shell-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+}
+.shell-top > .shell-brand { display: none; }
+.shell-top__start {
+  flex: 1;
+  min-width: 0;
+}
+.shell-top__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.shell-top__bell {
+  width: 48px;
+  height: 48px;
+  border-color: var(--border);
+}
+.shell-top__bell:hover { color: var(--ink); }
+.shell-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  max-width: 100%;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-200);
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+}
+.shell-trigger:hover { background: var(--surface-300); }
+.shell-trigger--user { padding-left: 6px; }
+.shell-trigger__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-300);
+  color: var(--ink-muted);
+}
+.shell-trigger__text {
+  overflow: hidden;
+  max-width: 260px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shell-trigger__caption {
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+.shell-trigger__chevron {
+  flex-shrink: 0;
+  color: var(--ink-muted);
+}
+.shell-menu--department {
+  right: auto;
+  left: 0;
+  width: 300px;
+  max-width: calc(100vw - 2rem);
+}
+.shell-menu__name { font-size: 0.9375rem; font-weight: 600; }
+.shell-menu__email {
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.1875rem;
+}
+.shell-menu__role { display: none; margin-top: 6px; }
+
+/* ---------- Tablet y mobile ---------- */
+
+@media (max-width: 1023px) {
+  .shell {
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+  .shell__column { gap: var(--space-6); }
+
+  /* Riel: ícono y etiqueta chica */
+  .shell-side {
+    gap: var(--space-6);
+    width: 88px;
+    padding: var(--space-4) 4px;
+    scrollbar-width: none;
+  }
+  .shell-side::-webkit-scrollbar { display: none; }
+  .shell-side .shell-brand { justify-content: center; padding: 0; }
+  .shell-side .shell-brand__name,
+  .shell-nav__title,
+  .shell-help { display: none; }
+  .shell-nav__item {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 60px;
+    padding: 0;
+    font-size: 0.75rem;
+    text-align: center;
+  }
+  .shell-nav__item--help { display: flex; }
+  .shell-nav--secondary:not(:has(> :nth-child(2))) { display: flex; }
+  .shell-nav__label--long { display: none; }
+  .shell-nav__label--short { display: inline; }
+
+  /* El nombre y el rol pasan adentro del menú */
+  .shell-trigger__desktop { display: none; }
+  .shell-trigger--user { gap: 4px; padding-right: var(--space-2); }
+  .shell-menu__role { display: inline-flex; }
+}
+
+@media (max-width: 767px) {
+  .shell {
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+  }
+  .shell-side { display: none; }
+  .shell__column { gap: 0; }
+  .shell__column > .ac-alert { margin: var(--space-4) var(--space-4) 0; }
+  .shell__main {
+    gap: var(--space-4);
+    margin: 0;
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .shell-top {
+    position: relative; /* los menús se abren a todo el ancho del encabezado */
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 72px;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-200);
+  }
+  .shell-top > .shell-brand {
+    display: flex;
+    gap: var(--space-2);
+    padding: 0;
+  }
+  .shell-top .shell-brand__logo { width: 36px; height: 36px; font-size: 0.5625rem; }
+  .shell-top .shell-brand__name { font-size: 1rem; }
+  /* El selector del jefe baja a su propia fila */
+  .shell-top__start { order: 1; flex-basis: 100%; }
+  .shell-top__start:empty { display: none; }
+  .shell-top__actions { gap: var(--space-2); }
+  .shell-top__bell { width: 44px; height: 44px; border-color: transparent; background: transparent; }
+  .shell-trigger--department { width: 100%; }
+  .shell-trigger--department .shell-trigger__chevron { margin-left: auto; }
+  .shell-menu--department { width: 100%; }
+  .shell-trigger--user {
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    background: var(--surface-300);
+  }
+  .shell-trigger--user .shell-trigger__chevron { display: none; }
+  .shell-top__actions .ac-menu { position: static; }
+  .shell-menu--user {
+    top: calc(72px + 4px);
+    right: var(--space-4);
+    left: var(--space-4);
+    width: auto;
+  }
+
+  .shell-bottom {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    flex-shrink: 0;
+    padding: 6px var(--space-2) calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--surface-200);
+  }
+  .shell-bottom .ac-menu > .shell-nav__item { width: 100%; }
+  .shell-menu--more {
+    top: auto;
+    bottom: calc(100% + 14px);
+    right: var(--space-2);
+    width: 240px;
+    max-height: calc(100dvh - 120px);
+    overflow-y: auto;
+  }
+}

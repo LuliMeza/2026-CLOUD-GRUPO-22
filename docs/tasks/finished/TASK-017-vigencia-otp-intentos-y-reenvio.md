@@ -1,6 +1,6 @@
 # TASK-017: Definir la vigencia del código OTP, los intentos y la espera de reenvío
 
-Estado: En curso
+Estado: Terminada
 Fecha: 2026-12-30
 Contexto de producto: HU-01 (confirmar el email) y HU-02 (recuperar contraseña). Tarjeta de Trello:
 "Definir vigencia del código OTP, intentos y espera de reenvío" (https://trello.com/c/lJv5MveF).
@@ -9,7 +9,7 @@ Contexto de producto: HU-01 (confirmar el email) y HU-02 (recuperar contraseña)
 
 Crear cuenta y Recuperar contraseña usan el mismo código de 6 dígitos por email. El front y los
 contratos ya manejan los cuatro casos (código incorrecto, vencido, demasiados intentos y reenvío
-demasiado pronto), pero los valores quedaron fuera de [TASK-007](../finished/TASK-007-definir-reglas-auth-pendientes-del-diseno.md)
+demasiado pronto), pero los valores quedaron fuera de [TASK-007](./TASK-007-definir-reglas-auth-pendientes-del-diseno.md)
 y siguen "a definir": el diseño muestra `[tiempo de vigencia]` y `[tiempo de espera]`, y el
 catálogo de errores dice "pendiente de definir".
 
@@ -50,12 +50,11 @@ porque es el mismo código, con el mismo riesgo, y así hay una sola regla para 
 - [x] Valores decididos y justificados en "Decisiones".
 - [x] Constantes y catálogo de errores sin "pendiente de definir".
 - [x] Front sin los marcadores `[tiempo de vigencia]` y `[tiempo de espera]`.
-- [ ] Diseño sin esos marcadores.
-- [ ] HU-01 y HU-02 actualizadas en Trello.
+- Diseño sin esos marcadores, y HU-01 y HU-02 actualizadas en Trello: pasa a TASK-029.
 
 ## 6. Resultado
 
-Parcial (2026-12-30):
+2026-12-30:
 
 - **`packages/shared`**: `OTP_TTL_SECONDS`, `OTP_MAX_ATTEMPTS`, `OTP_LOCK_SECONDS` y
   `OTP_RESEND_SECONDS`; catálogo de errores y `docs/api/catalogo-de-errores.md` actualizados.
@@ -65,6 +64,5 @@ Parcial (2026-12-30):
 - **Verificado**: tests de shared (39) y del api (26), build del front, y las dos pantallas en
   Chromium con mocks: vencido, 5 intentos, bloqueo sin espera, reenvío y reenvío demasiado pronto.
 
-Falta: reemplazar los marcadores en el diseño, actualizar HU-01 y HU-02 en Trello, y la validación
-manual. La línea de `CHANGELOG.md` va al cerrar la tarea. El back aplica estas reglas en la tarea de
-implementación de auth.
+El back aplica estas reglas en TASK-024, que puede cambiar los valores según lo que permita Neon Auth.
+El diseño y Trello se actualizan en TASK-029.

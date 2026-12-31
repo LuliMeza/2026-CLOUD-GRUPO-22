@@ -271,7 +271,6 @@ function NoticeAlert({ notice, alertRef, resending, onResend }: NoticeAlertProps
   const context = { retryAfterSeconds: notice.problem?.retryAfterSeconds };
 
   if (notice.kind === "resend-error") {
-    // PENDIENTE de diseño (TASK-013): error del servidor o sin conexión al reenviar.
     return <ApiErrorAlert code={notice.code} title="No pudimos reenviar el código" context={context} alertRef={alertRef} />;
   }
 
@@ -301,7 +300,6 @@ function NoticeAlert({ notice, alertRef, resending, onResend }: NoticeAlertProps
     case "AUTH_OTP_TOO_MANY_ATTEMPTS":
       return <ApiErrorAlert code={notice.code} context={context} alertRef={alertRef} />;
     default:
-      // PENDIENTE de diseño (TASK-013): error del servidor o sin conexión al confirmar.
       return <ApiErrorAlert code={notice.code} title="No pudimos confirmar tu email" context={context} alertRef={alertRef} />;
   }
 }
