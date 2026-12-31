@@ -114,7 +114,8 @@ Responde 200 con `{}`, porque el cliente HTTP espera siempre un JSON.
 - **Con cursadas, la carrera queda fija al editar** (regla del diseño). El front bloquea el campo y el back
   responde `MATERIA_CARRERA_LOCKED`.
 - **El nombre no se repite dentro de una carrera**; en carreras distintas, sí. Ya es una restricción de la
-  base.
+  base. La base distingue mayúsculas ("Física I" y "física i" entran las dos) y la API simulada no: el back tiene
+  que comparar sin distinguirlas.
 - **`GET /carreras/opciones` es aparte de `GET /carreras`.** El listado de Carreras (C2) es paginado y un
   desplegable las necesita todas. También sirve para Comisiones. Lo agrega esta tarea porque va antes que C2.
 - **Los contratos suman parámetros de ruta y de consulta.** Hoy solo hay endpoints con cuerpo. En un `GET`,

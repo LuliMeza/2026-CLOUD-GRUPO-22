@@ -112,6 +112,8 @@ Parcial (2026-12-29): esquema y migración escritos y probados en un PostgreSQL 
 
 Integración con `desarrollo` (2026-12-31): se sacó lo que maneja Neon Auth y se volvió a probar la
 migración en una base vacía. La inicial se corrigió en vez de sumar otra, porque todavía no está en Neon.
-Quien la haya aplicado en su base local tiene que recrearla. `npm test` y `npm run build` pasan.
+Quien la haya aplicado en su base local tiene que recrearla. Por eso
+cambió de nombre: con el anterior, Prisma la daba por aplicada y dejaba la base vieja sin avisar. Ahora falla y
+el README dice cómo recrearla. `npm test` y `npm run build` pasan.
 
 Falta: aplicar en Neon y mergear. La línea de `CHANGELOG.md` va al cerrar la tarea.

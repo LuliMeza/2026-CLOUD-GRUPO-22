@@ -90,6 +90,7 @@ front.
 |---|---|
 | "No hay base de datos" | Abrí Docker Desktop, esperá a que termine de arrancar y repetí el comando. |
 | El puerto 5432 está ocupado, o la base rechaza la contraseña | Suele ser otro PostgreSQL instalado en tu máquina. En `.env`, cambiá el puerto a 5433 en `POSTGRES_PORT` y en `DATABASE_URL`. |
+| `setup` falla con "type "Rol" already exists" | Tu base tiene una versión anterior de la migración inicial. Recreala con `npm exec --workspace=@cloud-grupo-22/api -- prisma migrate reset`. **Borra los datos de esa base**: fijate antes que `DATABASE_URL` sea la local. |
 | El puerto 3001 o 3002 está ocupado | Quedó otra terminal con la API o el front corriendo: cerrala. |
 | PowerShell dice que "la ejecución de scripts está deshabilitada" | Usá Git Bash o la terminal `cmd`. |
 
