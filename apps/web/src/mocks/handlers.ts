@@ -4,6 +4,9 @@ import {
   LOGIN_LOCK_SECONDS,
   LOGIN_MAX_FAILED_ATTEMPTS,
   loginEndpoint,
+  OTP_LOCK_SECONDS,
+  OTP_MAX_ATTEMPTS,
+  OTP_RESEND_SECONDS,
   PROBLEM_CONTENT_TYPE,
   problem,
   problemFromZodError,
@@ -45,7 +48,7 @@ import {
  * CONFIRMAR EMAIL (paso 2 del registro: /registro?paso=2&email=…)
  *   código 123456    → ok
  *   código 000000    → AUTH_OTP_EXPIRED
- *   bloqueado@…      → AUTH_OTP_TOO_MANY_ATTEMPTS sin espera (el diseño muestra [tiempo de espera])
+ *   bloqueado@…      → AUTH_OTP_TOO_MANY_ATTEMPTS sin espera (el front usa la regla: 10 min)
  *   otro código      → AUTH_OTP_INVALID; al 5.º intento, AUTH_OTP_TOO_MANY_ATTEMPTS con 10 min de espera
  *
  * REENVIAR CÓDIGO
@@ -106,7 +109,6 @@ const loginLocks = new Map<string, { failed: number; until?: number }>();
 const otpAttempts = new Map<string, number>();
 /** Lo mismo para el código de Recuperar contraseña, que es aparte del de Crear cuenta. */
 const resetAttempts = new Map<string, number>();
-const OTP_MAX_ATTEMPTS = 5;
 
 export const handlers = [
   mockEndpoint(loginEndpoint, ({ email, password }) => {
@@ -157,14 +159,14 @@ export const handlers = [
     const attempts = (otpAttempts.get(email) ?? 0) + 1;
     otpAttempts.set(email, attempts);
     return attempts >= OTP_MAX_ATTEMPTS
-      ? { ok: false, code: "AUTH_OTP_TOO_MANY_ATTEMPTS", extras: { retryAfterSeconds: 600 } }
+      ? { ok: false, code: "AUTH_OTP_TOO_MANY_ATTEMPTS", extras: { retryAfterSeconds: OTP_LOCK_SECONDS } }
       : { ok: false, code: "AUTH_OTP_INVALID" };
   }),
 
   mockEndpoint(resendCodeEndpoint, ({ email }) => {
     if (userOf(email) === "espera") return { ok: false, code: "AUTH_OTP_RESEND_TOO_SOON", extras: { retryAfterSeconds: 45 } };
     otpAttempts.delete(email);
-    return ok({ retryAfterSeconds: 60 });
+    return ok({ retryAfterSeconds: OTP_RESEND_SECONDS });
   }),
 
   // Recuperar contraseña (HU-02): el pedido responde igual con cualquier email, exista o no.
@@ -172,11 +174,11 @@ export const handlers = [
     if (userOf(email) === "espera") return { ok: false, code: "AUTH_OTP_RESEND_TOO_SOON", extras: { retryAfterSeconds: 45 } };
     if (userOf(email) === "caido") return { ok: false, code: "INTERNAL_ERROR" };
     resetAttempts.delete(email);
-    return ok({ retryAfterSeconds: 60 });
+    return ok({ retryAfterSeconds: OTP_RESEND_SECONDS });
   }),
 
   mockEndpoint(resetPasswordEndpoint, ({ email, code }) => {
-    if (userOf(email) === "bloqueado") return { ok: false, code: "AUTH_OTP_TOO_MANY_ATTEMPTS", extras: { retryAfterSeconds: 600 } };
+    if (userOf(email) === "bloqueado") return { ok: false, code: "AUTH_OTP_TOO_MANY_ATTEMPTS", extras: { retryAfterSeconds: OTP_LOCK_SECONDS } };
     if (code === MOCK_OTP_EXPIRED) return { ok: false, code: "AUTH_OTP_EXPIRED" };
     if (code === MOCK_OTP_OK) {
       resetAttempts.delete(email);
@@ -185,7 +187,7 @@ export const handlers = [
     const attempts = (resetAttempts.get(email) ?? 0) + 1;
     resetAttempts.set(email, attempts);
     return attempts >= OTP_MAX_ATTEMPTS
-      ? { ok: false, code: "AUTH_OTP_TOO_MANY_ATTEMPTS", extras: { retryAfterSeconds: 600 } }
+      ? { ok: false, code: "AUTH_OTP_TOO_MANY_ATTEMPTS", extras: { retryAfterSeconds: OTP_LOCK_SECONDS } }
       : { ok: false, code: "AUTH_OTP_INVALID" };
   }),
 ];

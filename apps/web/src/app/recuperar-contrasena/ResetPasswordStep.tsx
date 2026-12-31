@@ -9,6 +9,8 @@ import { forgotPassword, resetPassword } from "@/services/auth";
 import { applyFieldErrors } from "@/services/form-errors";
 import {
   OTP_LENGTH,
+  OTP_LOCK_SECONDS,
+  OTP_RESEND_SECONDS,
   PASSWORD_MIN_LENGTH,
   resetPasswordFormSchema,
   type Problem,
@@ -73,7 +75,7 @@ export function ResetPasswordStep({ email, focusTitle = false, resendAfterSecond
   const [blocked, setBlocked] = useState<Blocked>(null);
   const [resending, setResending] = useState(false);
   const [passwordsVisible, setPasswordsVisible] = useState(false);
-  // Hasta cuándo no se puede pedir otro código (lo dice el back).
+  // Hasta cuándo no se puede pedir otro código (lo dice el back; si falta, las reglas de TASK-017).
   const [resendUntil, setResendUntil] = useState<number | null>(() => secondsFromNow(resendAfterSeconds));
   const resendWait = useCountdown(resendUntil);
   const alertRef = useRef<HTMLDivElement>(null);
@@ -125,7 +127,7 @@ export function ResetPasswordStep({ email, focusTitle = false, resendAfterSecond
       case "AUTH_OTP_TOO_MANY_ATTEMPTS":
         resetField("code");
         setBlocked("locked");
-        setResendUntil(secondsFromNow(result.problem?.retryAfterSeconds));
+        setResendUntil(secondsFromNow(result.problem?.retryAfterSeconds ?? OTP_LOCK_SECONDS));
         break;
       case "VALIDATION_FAILED":
         if (applyFieldErrors(result.problem, RESET_FIELDS, setError)) return;
@@ -150,15 +152,14 @@ export function ResetPasswordStep({ email, focusTitle = false, resendAfterSecond
     }
     if (result.code === "AUTH_OTP_RESEND_TOO_SOON") {
       // Igual que en Crear cuenta: el botón queda deshabilitado con la espera debajo, sin aviso.
-      setResendUntil(secondsFromNow(result.problem?.retryAfterSeconds));
+      setResendUntil(secondsFromNow(result.problem?.retryAfterSeconds ?? OTP_RESEND_SECONDS));
       return;
     }
     setNotice({ kind: "resend-error", code: result.code, problem: result.problem });
   }
 
   const busy = isSubmitting || resending;
-  // Bloqueado sin espera conocida: no se puede pedir otro hasta que el back lo diga.
-  const resendDisabled = busy || resendWait > 0 || (blocked === "locked" && resendUntil == null);
+  const resendDisabled = busy || resendWait > 0;
   const passwordType = passwordsVisible ? "text" : "password";
 
   return (

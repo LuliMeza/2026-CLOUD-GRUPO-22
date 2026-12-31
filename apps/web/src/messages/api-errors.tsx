@@ -1,7 +1,12 @@
 import type { ReactNode } from "react";
 import type { AlertTone } from "@/components";
-import { PendingText } from "@/components";
-import { LOGIN_LOCK_SECONDS, type ErrorCode } from "@cloud-grupo-22/shared";
+import {
+  LOGIN_LOCK_SECONDS,
+  OTP_LOCK_SECONDS,
+  OTP_RESEND_SECONDS,
+  OTP_TTL_SECONDS,
+  type ErrorCode,
+} from "@cloud-grupo-22/shared";
 import type { ClientErrorCode } from "@/services/api";
 
 /**
@@ -48,9 +53,9 @@ function loginWait(ctx: ErrorContext): string {
   return formatWait(ctx.retryAfterSeconds ?? LOGIN_LOCK_SECONDS);
 }
 
-/** La espera del OTP si el back la mandó; si no, el marcador del diseño (regla del OTP, pendiente). */
-function wait(ctx: ErrorContext): ReactNode {
-  return ctx.retryAfterSeconds ? formatWait(ctx.retryAfterSeconds) : <PendingText>[tiempo de espera]</PendingText>;
+/** Espera del bloqueo del código: la que mandó el back o, si falta, la regla fija (10 minutos). */
+function otpLockWait(ctx: ErrorContext): string {
+  return formatWait(ctx.retryAfterSeconds ?? OTP_LOCK_SECONDS);
 }
 
 export const API_ERROR_MESSAGES = {
@@ -130,29 +135,20 @@ export const API_ERROR_MESSAGES = {
   AUTH_OTP_EXPIRED: {
     tone: "warning",
     title: "El código venció",
-    description: () => (
-      <>
-        Por seguridad, cada código vale por <PendingText>[tiempo de vigencia]</PendingText>. Pedí uno nuevo y te lo
-        mandamos a tu email.
-      </>
-    ),
-    descriptionShort: () => (
-      <>
-        Cada código vale por <PendingText>[tiempo de vigencia]</PendingText>. Pedí uno nuevo.
-      </>
-    ),
+    description: `Por seguridad, cada código vale por ${formatWait(OTP_TTL_SECONDS)}. Pedí uno nuevo y te lo mandamos a tu email.`,
+    descriptionShort: `Cada código vale por ${formatWait(OTP_TTL_SECONDS)}. Pedí uno nuevo.`,
   },
   AUTH_OTP_TOO_MANY_ATTEMPTS: {
     tone: "warning",
     title: "Bloqueamos la verificación por seguridad",
-    description: (ctx) => <>Hubo varios intentos con un código incorrecto. Vas a poder pedir un código nuevo en {wait(ctx)}.</>,
-    descriptionShort: (ctx) => <>Hubo varios intentos fallidos. Podés pedir un código nuevo en {wait(ctx)}.</>,
+    description: (ctx) => <>Hubo varios intentos con un código incorrecto. Vas a poder pedir un código nuevo en {otpLockWait(ctx)}.</>,
+    descriptionShort: (ctx) => <>Hubo varios intentos fallidos. Podés pedir un código nuevo en {otpLockWait(ctx)}.</>,
   },
   AUTH_OTP_RESEND_TOO_SOON: {
     tone: "warning",
     // PENDIENTE de diseño: el diseño solo muestra el botón deshabilitado con la espera.
     title: "Esperá un momento para pedir otro código",
-    description: (ctx) => <>Podés pedir otro en {wait(ctx)}.</>,
+    description: (ctx) => <>Podés pedir otro en {formatWait(ctx.retryAfterSeconds ?? OTP_RESEND_SECONDS)}.</>,
   },
 } as const satisfies Record<ErrorCode | ClientErrorCode, ErrorCopy>;
 
