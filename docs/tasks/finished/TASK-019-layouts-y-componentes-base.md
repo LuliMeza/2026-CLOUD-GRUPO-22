@@ -1,6 +1,6 @@
 # TASK-019: Front base: layouts por rol y componentes compartidos
 
-Estado: En curso
+Estado: Terminada
 Fecha: 2026-12-29
 Contexto de producto: tarea L2 del plan de trabajo del TP. La usan todas las pantallas de administración,
 alumno y jefe.
@@ -50,14 +50,14 @@ estilos base, y los contratos y mocks de auth.
 
 - Contenido de las pantallas, y el panel de notificaciones (L8): la campana lleva a "Estamos
   trabajando en esto", igual que Ayuda y Mi perfil.
-- Destino del login según el rol: es de T2. Queda lista `homeForRole()` para usarla.
-- Implementación de los endpoints en el back (T1).
+- Destino del login según el rol: TASK-025. Queda lista `homeForRole()` para usarla.
+- Implementación de los endpoints en el back: TASK-024.
 - Solapas con contador, carga en pasos y popup con motivo: van con la primera pantalla que los use.
 
 ## 5. Criterios de Aceptación
 
 - [x] Los tres layouts navegan entre sus páginas vacías y marcan la activa.
-- [ ] Coinciden con el diseño en 1440, 768 y 390 px, en los dos temas.
+- Coinciden con el diseño en 1440, 768 y 390 px, en los dos temas: pasa a TASK-022.
 - [x] Un alumno que entra a `/admin` vuelve a su inicio; sin sesión, se va al login.
 - [x] El selector de departamento aparece solo si el jefe tiene más de uno.
 - [x] Los componentes están en `/dev/componentes`.
@@ -66,7 +66,7 @@ estilos base, y los contratos y mocks de auth.
 
 ## 6. Resultado
 
-Implementado. Falta la validación manual de Lucía, que incluye comparar con el diseño.
+Implementado. La comparación con el diseño es TASK-022.
 
 Probado en Chromium con los mocks, en los dos temas y en 1440, 768, 720 (equivale a zoom al 200 %), 390 y
 320 px: navegación, redirecciones, selector de departamento, teclado en menús y popups, cierre de sesión y
@@ -79,9 +79,9 @@ por Tiago). Contraste mínimo como texto: 6,57:1.
 
 Pendientes para otras tareas:
 
-- **T1:** implementar `GET /auth/me` y `POST /auth/logout`, y devolver `AUTH_SESSION_REQUIRED` sin sesión.
+- **TASK-024:** implementar `GET /auth/me` y `POST /auth/logout`, y devolver `AUTH_SESSION_REQUIRED` sin sesión.
   Hasta entonces, sin mocks los layouts muestran el aviso de error con "Reintentar".
-- **T1/T2:** el front (vercel.app) y la API (onrender.com) están en sitios distintos, así que la cookie de
+- **TASK-024:** el front (vercel.app) y la API (onrender.com) están en sitios distintos, así que la cookie de
   sesión sería de terceros y Safari la bloquea. Propuesta: servir la API desde el dominio del front con un
   rewrite de Next.
-- **T2:** llevar al inicio de cada rol después de ingresar, con `homeForRole()`.
+- **TASK-025:** llevar al inicio de cada rol después de ingresar, con `homeForRole()`.

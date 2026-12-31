@@ -1,6 +1,6 @@
 # TASK-020: Materias (administrador)
 
-Estado: En curso (aprobada por Lucía el 2026-12-30)
+Estado: Terminada (contrato y front; el back es TASK-026)
 Fecha: 2026-12-30
 Contexto de producto: tarea L3 del plan de trabajo del TP. Es el primer ABMC: Carreras, Comisiones y
 Docentes (C2, C3 y C4) copian su estructura.
@@ -21,7 +21,7 @@ Depende de TASK-018 (esquema) para el back y de TASK-019 (layouts) para el front
 - Detalle con los datos de la materia.
 - Baja: eliminar o desactivar, según si está en uso. Una materia inactiva se puede reactivar.
 
-Se entrega en dos PR: primero contrato y front con la API simulada; después, back.
+Esta tarea entrega el contrato y el front con la API simulada. El back es TASK-026.
 
 ## 3. Endpoints
 
@@ -114,8 +114,7 @@ Responde 200 con `{}`, porque el cliente HTTP espera siempre un JSON.
 - **Con cursadas, la carrera queda fija al editar** (regla del diseño). El front bloquea el campo y el back
   responde `MATERIA_CARRERA_LOCKED`.
 - **El nombre no se repite dentro de una carrera**; en carreras distintas, sí. Ya es una restricción de la
-  base. La base distingue mayúsculas ("Física I" y "física i" entran las dos) y la API simulada no: el back tiene
-  que comparar sin distinguirlas.
+  base. La base distingue mayúsculas y la API simulada no: lo resuelve TASK-026.
 - **`GET /carreras/opciones` es aparte de `GET /carreras`.** El listado de Carreras (C2) es paginado y un
   desplegable las necesita todas. También sirve para Comisiones. Lo agrega esta tarea porque va antes que C2.
 - **Los contratos suman parámetros de ruta y de consulta.** Hoy solo hay endpoints con cuerpo. En un `GET`,
@@ -138,7 +137,7 @@ Responde 200 con `{}`, porque el cliente HTTP espera siempre un JSON.
 
 ## 5. Exclusiones
 
-- Cursadas dentro del detalle, con su alta y su baja: van en L4. Hasta entonces esa sección dice "Estamos
+- Cursadas dentro del detalle, con su alta y su baja: TASK-028. Hasta entonces esa sección dice "Estamos
   trabajando en esto".
 - Módulo de Carreras (C2): acá solo se leen para el desplegable.
 - Alta y edición de departamentos: es una lista fija, precargada por los datos de ejemplo (C1).
@@ -147,7 +146,7 @@ Responde 200 con `{}`, porque el cliente HTTP espera siempre un JSON.
 
 ## 6. Restricciones
 
-- Los endpoints de escritura no se despliegan hasta tener el control de rol de T1.
+- Los endpoints de escritura no se despliegan hasta tener el control de rol (TASK-025).
 - Sin dependencias nuevas.
 
 ## 7. Criterios de Aceptación
@@ -159,20 +158,15 @@ Contrato y front:
 - [x] El popup marca el error en el campo que corresponde, también si lo devuelve el back.
 - [x] Una materia en uso ofrece desactivar y no eliminar; con cursadas, la carrera no se puede cambiar.
 - [x] Carga, error con reintento y listado vacío tienen su estado.
-- [ ] Coincide con el diseño en 1440, 768 y 390 px, y cumple el checklist WCAG del proyecto.
+- Coincide con el diseño en 1440, 768 y 390 px, y cumple el checklist WCAG del proyecto: pasa a TASK-022.
 
-Back:
+El back, con sus criterios, pasa a TASK-026.
 
-- [ ] Los siete endpoints cumplen el contrato contra una base PostgreSQL.
-- [ ] Hay tests de las reglas: en uso, nombre repetido y carrera bloqueada.
-- [ ] Sin sesión responde 401 y con otro rol 403 en las escrituras (cuando exista T1).
-- [ ] El front funciona contra el back sin la API simulada.
-
-En las dos: `npm run build` y `npm test` pasan.
+`npm run build` y `npm test` pasan.
 
 ## 8. Resultado
 
-**Contrato y front: hechos.** Falta que Lucía los compare con el diseño. El back está pendiente.
+**Contrato y front: hechos.** La comparación con el diseño es TASK-022 y el back, TASK-026.
 
 - Probado en Chromium con la API simulada: alta, edición, baja, reactivación, filtros, errores y foco, sin
   fallos. Sin desborde entre 320 y 1440 px, contraste mínimo 5,01 en los dos temas. Falta probar en Safari,

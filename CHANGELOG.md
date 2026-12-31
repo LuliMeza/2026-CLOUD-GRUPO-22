@@ -30,6 +30,11 @@
   error de los campos e íconos sobre lucide-react (TASK-012, TASK-013).
 - `npm run setup` y `npm run dev` para preparar y levantar el entorno local con un comando, y guía en el
   README (TASK-021).
+- Reglas del código por email: vale 15 minutos, 5 intentos, 10 minutos de bloqueo y 60 segundos entre envíos
+  (TASK-017).
+- Esquema de la base con todos los modelos y su migración inicial (TASK-018).
+- Layouts de administrador, alumno y jefe, componentes compartidos y rutas por rol en el front (TASK-019).
+- Materias del administrador: contratos y pantallas con la API simulada (TASK-020).
 
 ### Cambiado
 

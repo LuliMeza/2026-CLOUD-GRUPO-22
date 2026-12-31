@@ -1,6 +1,6 @@
 # TASK-018: Esquema de base de datos y primera migración
 
-Estado: En curso
+Estado: Terminada
 Fecha: 2026-12-29
 Contexto de producto: tarea L1 del plan de trabajo del TP. Bloquea a todas las tareas de back.
 
@@ -85,7 +85,7 @@ Impacto en otras tareas del plan:
 
 - Datos de ejemplo y departamentos precargados: van en `prisma/seed.ts` (C1).
 - Endpoints, servicios y contratos de cada módulo.
-- Login, permisos por rol y gestión de usuarios: TASK-022.
+- Login, permisos por rol y gestión de usuarios: TASK-024, TASK-025 y TASK-027.
 - Tabla de resúmenes con IA (IA1, fuera del MVP).
 - Perfil del alumno (carrera y año): su pantalla no está diseñada.
 - Comentario general de la comisión (ver sección 4).
@@ -96,12 +96,12 @@ Impacto en otras tareas del plan:
 - [x] No hay diferencias entre el esquema y la base migrada.
 - [x] La base rechaza duplicados, valores fuera de rango y borrados de algo en uso.
 - [x] `npm test` y `npm run build` pasan.
-- [ ] La migración está aplicada en Neon.
-- [ ] El PR está mergeado en `desarrollo`.
+- [x] El PR está mergeado en `desarrollo` (PR #10).
+- La migración aplicada en Neon: pasa a TASK-023.
 
 ## 7. Resultado
 
-Parcial (2026-12-29): esquema y migración escritos y probados en un PostgreSQL 16 local descartable.
+2026-12-29: esquema y migración escritos y probados en un PostgreSQL 16 local descartable.
 
 - La migración se aplica en una base vacía y `prisma migrate diff` no encuentra diferencias.
 - La base rechazó los 31 casos inválidos probados y las cascadas borraron solo lo esperado.
@@ -116,4 +116,4 @@ Quien la haya aplicado en su base local tiene que recrearla. Por eso
 cambió de nombre: con el anterior, Prisma la daba por aplicada y dejaba la base vieja sin avisar. Ahora falla y
 el README dice cómo recrearla. `npm test` y `npm run build` pasan.
 
-Falta: aplicar en Neon y mergear. La línea de `CHANGELOG.md` va al cerrar la tarea.
+Falta aplicarla en Neon: TASK-023.
