@@ -24,13 +24,13 @@ excepción es el comentario general de la comisión. El detalle está en la secc
 - **`nombre` y `apellido` de Usuario son opcionales.** `POST /auth/register` recibe solo email y
   contraseña (`registerSchema`): si fueran obligatorios, ningún alumno podría registrarse. El alta de
   jefes y administradores sí los pide, y eso lo valida su endpoint.
-- **Bloqueo de login en la base** (`loginIntentosFallidos`, `loginBloqueadoHasta`). TASK-007 aprobó el
-  bloqueo tras 5 intentos. En memoria se perdería en cada reinicio de Render. Es un contador distinto
-  del de OTP, que limita los intentos del código.
-- **Bloqueo del OTP en la base** (`otpBloqueadoHasta`, agregado al integrar con TASK-017). El bloqueo dura
-  10 minutos y tiene que seguir aunque Render reinicie, igual que el del login. Va en una migración
-  aparte y no en la inicial, para no romper una base donde ya esté aplicada. La espera de 60 segundos
-  entre envíos no pide otro campo: el envío es `otpExpiresAt` menos `OTP_TTL_SECONDS`.
+- **Las credenciales las maneja Neon Auth (2026-12-31, decidido por Tiago).** Neon Auth guarda usuarios,
+  contraseñas, códigos y sesiones en su esquema `neon_auth`. Se sacaron de `usuarios` la contraseña, el
+  código por email, los intentos y los bloqueos, que antes estaban acá: duplicaban esos datos.
+- **`usuarios` dice quién entra y con qué rol.** La fila se une con la cuenta de Neon Auth por email, y en
+  el primer ingreso se guarda el `sub` del token en `authSubject`. Es el esquema de
+  [fabrikam-challenge](https://github.com/Tiaguito-dev/fabrikam-challenge). El email va en minúsculas y lo
+  controla un `CHECK`: con otra escritura no se encontraría la fila.
 - **Motivo de moderación** (`motivoModeracion`, `mensajeModeracion`) en Experiencia y Resumen. El popup
   de ocultar exige un motivo y el autor lo ve en Mis aportes. Los motivos son texto y no enum: las
   listas difieren entre experiencias y resúmenes, y así cambiar una opción no pide migración.
@@ -85,6 +85,7 @@ Impacto en otras tareas del plan:
 
 - Datos de ejemplo y departamentos precargados: van en `prisma/seed.ts` (C1).
 - Endpoints, servicios y contratos de cada módulo.
+- Login, permisos por rol y gestión de usuarios: TASK-022.
 - Tabla de resúmenes con IA (IA1, fuera del MVP).
 - Perfil del alumno (carrera y año): su pantalla no está diseñada.
 - Comentario general de la comisión (ver sección 4).
@@ -94,7 +95,7 @@ Impacto en otras tareas del plan:
 - [x] La migración corre limpia en una base vacía.
 - [x] No hay diferencias entre el esquema y la base migrada.
 - [x] La base rechaza duplicados, valores fuera de rango y borrados de algo en uso.
-- [ ] `npm test` y `npm run build` pasan.
+- [x] `npm test` y `npm run build` pasan.
 - [ ] La migración está aplicada en Neon.
 - [ ] El PR está mergeado en `desarrollo`.
 
@@ -108,5 +109,9 @@ Parcial (2026-12-29): esquema y migración escritos y probados en un PostgreSQL 
   (26) ok.
 - `npm run build` compila shared y api, pero falla en el front al resolver `next/font/google`. Falla
   igual en `desarrollo` sin estos cambios, en el mismo entorno. Falta ver si pasa en otra máquina.
+
+Integración con `desarrollo` (2026-12-31): se sacó lo que maneja Neon Auth y se volvió a probar la
+migración en una base vacía. La inicial se corrigió en vez de sumar otra, porque todavía no está en Neon.
+Quien la haya aplicado en su base local tiene que recrearla. `npm test` y `npm run build` pasan.
 
 Falta: aplicar en Neon y mergear. La línea de `CHANGELOG.md` va al cerrar la tarea.

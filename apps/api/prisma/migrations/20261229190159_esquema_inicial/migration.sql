@@ -38,17 +38,11 @@ CREATE TYPE "TipoNotificacion" AS ENUM ('REPORTE_NUEVO', 'RESUMEN_PARA_REVISAR',
 CREATE TABLE "usuarios" (
     "id" TEXT NOT NULL,
     "email" TEXT NOT NULL,
-    "password_hash" TEXT NOT NULL,
+    "auth_subject" TEXT,
     "rol" "Rol" NOT NULL DEFAULT 'ALUMNO',
     "nombre" TEXT,
     "apellido" TEXT,
     "activo" BOOLEAN NOT NULL DEFAULT true,
-    "email_verificado" BOOLEAN NOT NULL DEFAULT false,
-    "otp_code_hash" TEXT,
-    "otp_expires_at" TIMESTAMPTZ(3),
-    "otp_attempts" INTEGER NOT NULL DEFAULT 0,
-    "login_intentos_fallidos" INTEGER NOT NULL DEFAULT 0,
-    "login_bloqueado_hasta" TIMESTAMPTZ(3),
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ(3) NOT NULL,
 
@@ -223,6 +217,9 @@ CREATE TABLE "notificaciones" (
 CREATE UNIQUE INDEX "usuarios_email_key" ON "usuarios"("email");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "usuarios_auth_subject_key" ON "usuarios"("auth_subject");
+
+-- CreateIndex
 CREATE INDEX "usuarios_rol_idx" ON "usuarios"("rol");
 
 -- CreateIndex
@@ -352,6 +349,8 @@ ALTER TABLE "reportes" ADD CONSTRAINT "reportes_resumen_id_fkey" FOREIGN KEY ("r
 ALTER TABLE "notificaciones" ADD CONSTRAINT "notificaciones_usuario_id_fkey" FOREIGN KEY ("usuario_id") REFERENCES "usuarios"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- Reglas que Prisma no expresa en el esquema (escritas a mano, ver TASK-018).
+
+ALTER TABLE "usuarios" ADD CONSTRAINT "usuarios_email_minusculas_check" CHECK ("email" = lower("email"));
 
 ALTER TABLE "materias" ADD CONSTRAINT "materias_anio_check" CHECK ("anio" BETWEEN 1 AND 5);
 

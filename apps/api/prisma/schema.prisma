@@ -90,27 +90,21 @@ enum TipoNotificacion {
 
 // ---------------------------------- Usuarios ----------------------------------
 
+/// Quién puede usar el sistema y con qué rol. La contraseña, el código por email y la sesión los maneja
+/// Neon Auth en su propio esquema (`neon_auth`): acá no se guardan.
 model Usuario {
-  id                    String    @id @default(uuid())
-  /// Se guarda en minúsculas: la unicidad distingue mayúsculas.
-  email                 String    @unique
-  passwordHash          String    @map("password_hash")
-  rol                   Rol       @default(ALUMNO)
+  id          String   @id @default(uuid())
+  /// Une la fila con la cuenta de Neon Auth en el primer ingreso. Siempre en minúsculas (CHECK).
+  email       String   @unique
+  /// `sub` del token de Neon Auth. Queda en null hasta el primer ingreso.
+  authSubject String?  @unique @map("auth_subject")
+  rol         Rol      @default(ALUMNO)
   /// Opcionales porque el registro de alumnos solo pide email y contraseña.
-  nombre                String?
-  apellido              String?
-  activo                Boolean   @default(true)
-  emailVerificado       Boolean   @default(false) @map("email_verificado")
-  otpCodeHash           String?   @map("otp_code_hash")
-  otpExpiresAt          DateTime? @map("otp_expires_at") @db.Timestamptz(3)
-  otpAttempts           Int       @default(0) @map("otp_attempts")
-  /// Bloqueo por códigos incorrectos (TASK-017). Mientras dura no se usa el código ni se pide otro.
-  otpBloqueadoHasta     DateTime? @map("otp_bloqueado_hasta") @db.Timestamptz(3)
-  /// Bloqueo por contraseñas incorrectas (TASK-007), independiente de los intentos del OTP.
-  loginIntentosFallidos Int       @default(0) @map("login_intentos_fallidos")
-  loginBloqueadoHasta   DateTime? @map("login_bloqueado_hasta") @db.Timestamptz(3)
-  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  nombre      String?
+  apellido    String?
+  activo      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   departamentos  UsuarioDepartamento[]
   experiencias   Experiencia[]
