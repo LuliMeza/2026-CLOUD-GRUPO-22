@@ -127,6 +127,19 @@ export type RegisterFormValues = z.infer<typeof registerFormSchema>;
 /** Largo del código que se manda por email (TASK-004: Email OTP de 6 dígitos). */
 export const OTP_LENGTH = 6;
 
+/**
+ * Reglas del código (TASK-017), iguales para confirmar el email y para recuperar la contraseña:
+ * - vale `OTP_TTL_SECONDS` desde que se manda; después, 410 `AUTH_OTP_EXPIRED`;
+ * - al `OTP_MAX_ATTEMPTS`.º intento incorrecto se bloquea `OTP_LOCK_SECONDS`: hasta que termine no se
+ *   puede usar ni pedir otro (429 `AUTH_OTP_TOO_MANY_ATTEMPTS` con `retryAfterSeconds`);
+ * - entre un envío y el siguiente pasan `OTP_RESEND_SECONDS` (429 `AUTH_OTP_RESEND_TOO_SOON` con
+ *   `retryAfterSeconds`).
+ */
+export const OTP_TTL_SECONDS = 15 * 60;
+export const OTP_MAX_ATTEMPTS = 5;
+export const OTP_LOCK_SECONDS = 10 * 60;
+export const OTP_RESEND_SECONDS = 60;
+
 /** Claves que puede devolver la validación del paso 2 (confirmar el email). */
 export const VERIFY_EMAIL_ISSUES = ["emailRequired", "emailInvalid", "codeRequired", "codeFormat"] as const;
 export type VerifyEmailIssue = (typeof VERIFY_EMAIL_ISSUES)[number];

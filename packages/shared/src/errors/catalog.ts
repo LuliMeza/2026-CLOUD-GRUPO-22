@@ -77,17 +77,19 @@ export const ERROR_CATALOG = {
   AUTH_OTP_EXPIRED: {
     status: 410,
     title: "Código vencido",
-    description: "El código superó su vigencia (pendiente de definir, TASK-017). Hay que pedir uno nuevo.",
+    description: "El código superó su vigencia de 15 minutos. Hay que pedir uno nuevo.",
   },
   AUTH_OTP_TOO_MANY_ATTEMPTS: {
     status: 429,
     title: "Demasiados intentos de verificación",
-    description: "Se superaron los intentos con un código incorrecto (5 según TASK-004). Trae `retryAfterSeconds` cuando se conoce la espera.",
+    description:
+      "5 intentos con un código incorrecto bloquean la verificación por 10 minutos; recién después se puede pedir otro código. Trae `retryAfterSeconds` (y el header `Retry-After`) con lo que falta.",
   },
   AUTH_OTP_RESEND_TOO_SOON: {
     status: 429,
     title: "Reenvío demasiado seguido",
-    description: "Se pidió otro código antes de que termine la espera. Trae `retryAfterSeconds` cuando se conoce la espera.",
+    description:
+      "Se pidió otro código antes de los 60 segundos del envío anterior. Trae `retryAfterSeconds` (y el header `Retry-After`) con lo que falta.",
   },
 } as const satisfies Record<string, ErrorDefinition>;
 

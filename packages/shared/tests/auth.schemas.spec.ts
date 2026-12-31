@@ -3,6 +3,10 @@ import {
   LOGIN_ISSUES,
   LOGIN_LOCK_SECONDS,
   LOGIN_MAX_FAILED_ATTEMPTS,
+  OTP_LOCK_SECONDS,
+  OTP_MAX_ATTEMPTS,
+  OTP_RESEND_SECONDS,
+  OTP_TTL_SECONDS,
   PASSWORD_MIN_LENGTH,
   REGISTER_ISSUES,
   RESET_PASSWORD_ISSUES,
@@ -147,5 +151,17 @@ describe("bloqueo por intentos fallidos de login (TASK-007)", () => {
   it("se bloquea tras 5 intentos fallidos seguidos, por 15 minutos", () => {
     expect(LOGIN_MAX_FAILED_ATTEMPTS).toBe(5);
     expect(LOGIN_LOCK_SECONDS).toBe(15 * 60);
+  });
+});
+
+describe("reglas del código por email (TASK-017)", () => {
+  it("vale 15 minutos y se bloquea 10 minutos tras 5 intentos incorrectos", () => {
+    expect(OTP_TTL_SECONDS).toBe(15 * 60);
+    expect(OTP_MAX_ATTEMPTS).toBe(5);
+    expect(OTP_LOCK_SECONDS).toBe(10 * 60);
+  });
+
+  it("se puede pedir otro a los 60 segundos", () => {
+    expect(OTP_RESEND_SECONDS).toBe(60);
   });
 });
