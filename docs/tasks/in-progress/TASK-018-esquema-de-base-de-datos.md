@@ -75,6 +75,8 @@ Impacto en otras tareas del plan:
 
 - **C1, C2 y C3:** la comisión lleva carrera y año, y la carrera lleva sigla opcional.
 - **L4:** el alta de cursadas valida que materia y comisión sean de la misma carrera.
+  También valida que el ciclo lectivo sea un año razonable y que los horarios de una cursada no se
+  superpongan (aprobado por Tiago el 2026-12-31): la base acepta los dos casos.
 - **L6 y L7:** un resumen nuevo queda en revisión y un administrador lo publica o lo rechaza con motivo.
   La API puede aceptar solo PDF y links en esta entrega: los otros tipos ya están en la base.
 - **T3 y T4:** sin el campo ni la solapa de comentarios generales.
