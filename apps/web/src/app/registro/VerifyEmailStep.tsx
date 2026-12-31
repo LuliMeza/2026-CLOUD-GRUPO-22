@@ -7,7 +7,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, Button, ClockIcon, ResponsiveText, StepIndicator, TextField } from "@/components";
 import { resendCode, verifyEmail } from "@/services/auth";
 import { applyFieldErrors } from "@/services/form-errors";
-import { OTP_LENGTH, verifyEmailSchema, type Problem } from "@cloud-grupo-22/shared";
+import {
+  OTP_LENGTH,
+  OTP_LOCK_SECONDS,
+  OTP_RESEND_SECONDS,
+  verifyEmailSchema,
+  type Problem,
+} from "@cloud-grupo-22/shared";
 import { VERIFY_EMAIL_MESSAGES, type VerifyCodeIssue } from "@/validations/verify-email";
 import { ApiErrorAlert } from "@/messages/ApiErrorAlert";
 import { formatWait } from "@/messages/api-errors";
@@ -67,7 +73,7 @@ export function VerifyEmailStep({ email, focusTitle = false, resendOnMount = fal
   const [notice, setNotice] = useState<Notice>(null);
   const [blocked, setBlocked] = useState<Blocked>(null);
   const [resending, setResending] = useState(false);
-  // Hasta cuándo no se puede pedir otro código (lo dice el back, regla de TASK-017).
+  // Hasta cuándo no se puede pedir otro código (lo dice el back; si falta, las reglas de TASK-017).
   const [resendUntil, setResendUntil] = useState<number | null>(null);
   const resendWait = useCountdown(resendUntil);
   const alertRef = useRef<HTMLDivElement>(null);
@@ -120,7 +126,7 @@ export function VerifyEmailStep({ email, focusTitle = false, resendOnMount = fal
       case "AUTH_OTP_TOO_MANY_ATTEMPTS":
         resetField("code");
         setBlocked("locked");
-        setResendUntil(secondsFromNow(result.problem?.retryAfterSeconds));
+        setResendUntil(secondsFromNow(result.problem?.retryAfterSeconds ?? OTP_LOCK_SECONDS));
         break;
       case "VALIDATION_FAILED":
         if (applyFieldErrors(result.problem, CODE_FIELDS, setError)) return;
@@ -145,7 +151,7 @@ export function VerifyEmailStep({ email, focusTitle = false, resendOnMount = fal
     }
     if (result.code === "AUTH_OTP_RESEND_TOO_SOON") {
       // El diseño lo muestra con el botón deshabilitado y la espera debajo, sin aviso.
-      setResendUntil(secondsFromNow(result.problem?.retryAfterSeconds));
+      setResendUntil(secondsFromNow(result.problem?.retryAfterSeconds ?? OTP_RESEND_SECONDS));
       return;
     }
     setNotice({ kind: "resend-error", code: result.code, problem: result.problem });
@@ -161,8 +167,7 @@ export function VerifyEmailStep({ email, focusTitle = false, resendOnMount = fal
   }, []);
 
   const busy = isSubmitting || resending;
-  // Bloqueado sin espera conocida: no se puede pedir otro hasta que el back lo diga.
-  const resendDisabled = busy || resendWait > 0 || (blocked === "locked" && resendUntil == null);
+  const resendDisabled = busy || resendWait > 0;
 
   return (
     <>
@@ -215,7 +220,6 @@ export function VerifyEmailStep({ email, focusTitle = false, resendOnMount = fal
           question={blocked === "expired" ? undefined : "¿No te llegó el código?"}
           action={
             blocked === "expired" ? undefined : (
-              // TODO(TASK-017): el tiempo de espera entre reenvíos lo define el back.
               <Button
                 type="button"
                 variant="secondary"

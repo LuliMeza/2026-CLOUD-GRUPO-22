@@ -24,6 +24,7 @@ se enfoque en presentar el proyecto.
 
 | Carpeta | Propósito |
 |---|---|
+| `scripts/` | Scripts para preparar y levantar el entorno local (`npm run setup` y `npm run dev`). |
 | `docs/` | Documentación del proyecto (lean documentation — ver README). |
 | `docs/standards/` | Estándares y convenciones de código, referenciados desde `CONTRIBUTING.md` (ej. `git-workflow.md`). |
 | `docs/api/` | Catálogo de errores y contratos de la API, generado desde `packages/shared` (no se edita a mano). |

@@ -28,6 +28,8 @@
   `@alu.frlp.utn.edu.ar` (TASK-016).
 - Design System: `Alert`, `Spinner`, `StepIndicator`, `PendingText`, `ResponsiveText`, estado de
   error de los campos e íconos sobre lucide-react (TASK-012, TASK-013).
+- `npm run setup` y `npm run dev` para preparar y levantar el entorno local con un comando, y guía en el
+  README (TASK-021).
 
 ### Cambiado
 
