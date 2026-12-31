@@ -68,7 +68,7 @@ export function MateriaRemoveModal({ materia, onClose, onRemoved }: MateriaRemov
         ) : null
       }
     >
-      {failure ? <ApiErrorAlert code={failure} /> : null}
+      {failure ? <ApiErrorAlert code={failure} failureTitle={`No pudimos ${deletes ? "eliminar" : "desactivar"} la materia`} /> : null}
     </Modal>
   );
 }

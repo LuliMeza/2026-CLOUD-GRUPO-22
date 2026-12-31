@@ -6,8 +6,8 @@ export const NOMBRE_TAKEN = "nombreTaken";
 /** Texto de cada error de validación de una materia. */
 export const MATERIA_MESSAGES = {
   nombreRequired: "Escribí el nombre de la materia.",
-  nombreTooLong: `Acortá el nombre: puede tener hasta ${MATERIA_NOMBRE_MAX_LENGTH} caracteres.`,
-  [NOMBRE_TAKEN]: "Ya hay una materia con ese nombre en la carrera. Escribí otro.",
+  nombreTooLong: `El nombre puede tener hasta ${MATERIA_NOMBRE_MAX_LENGTH} caracteres.`,
+  [NOMBRE_TAKEN]: "Ya hay una materia con ese nombre en la carrera. Buscala en el listado para editarla.",
   carreraRequired: "Elegí la carrera.",
   carreraInvalid: "Esa carrera ya no está disponible. Elegí otra.",
   anioRequired: "Elegí el año.",

@@ -72,7 +72,6 @@ function OutcomeAlert({ outcome, alertRef }: { outcome: Outcome; alertRef: Ref<H
     case "VALIDATION_FAILED":
     case "INTERNAL_ERROR":
     case "NETWORK_ERROR":
-      // PENDIENTE de diseño (TASK-012): el diseño no tiene un estado para errores del servidor.
       return <ApiErrorAlert code={outcome.code} title="No pudimos ingresar" context={context} alertRef={alertRef} />;
   }
 }

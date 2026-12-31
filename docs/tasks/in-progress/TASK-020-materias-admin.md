@@ -128,9 +128,12 @@ Responde 200 con `{}`, porque el cliente HTTP espera siempre un JSON.
   Comisiones y Docentes los iban a duplicar. Ahora son `FormFields`, `FormRow`, `LockedField`, `DetailCard`,
   `DetailSection`, `Breadcrumb` y `NameCell`; `Table` suma `busy`. `toOptions`, `withCurrent` y `ANIO_OPTIONS`
   pasan a `utils/options.ts`. El módulo queda sin CSS propio y las pantallas se ven igual.
-- **Los textos de error están en el Design System artifact** (sección "Textos de error"). Cambian cuatro: los
-  de nombre largo y nombre repetido dicen qué hacer, y los de carrera bloqueada y materia en uso piden
-  actualizar la página, porque volver a abrir el popup no trae datos nuevos.
+- **Los textos de error siguen a las pantallas del diseño (2026-12-31, decidido por Tiago).** El que el diseño
+  muestra se copia; el que no, usa el patrón del caso parecido. Alcanza también a los de login, registro y
+  recuperar contraseña que estaban marcados como pendientes. La lista está en la sección "Textos de error" del
+  Design System artifact.
+- **Los errores de carrera bloqueada y materia en uso piden actualizar la página**, porque volver a abrir el
+  popup no trae datos nuevos.
 
 ## 5. Exclusiones
 

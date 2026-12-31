@@ -8,6 +8,8 @@ interface ApiErrorAlertProps {
   context?: ErrorContext;
   /** Reemplaza el título por defecto cuando la pantalla lo pide (ej. "No pudimos ingresar"). */
   title?: string;
+  /** Título solo si falló la red o el servidor (ej. "No pudimos crear la materia"). Los demás errores llevan el suyo. */
+  failureTitle?: string;
   /** Acciones propias de la pantalla. */
   actions?: ReactNode;
   /** Reemplaza el ícono del tono cuando el diseño pide otro (ej. reloj para "el código venció"). */
@@ -20,8 +22,9 @@ interface ApiErrorAlertProps {
  * descripción y nota, con su versión corta en mobile si existe. Lo usa cualquier pantalla que
  * llame a la API; la pantalla suma sus acciones o cambia el título si el contexto lo pide.
  */
-export function ApiErrorAlert({ code, context = {}, title, actions, icon, alertRef }: ApiErrorAlertProps) {
+export function ApiErrorAlert({ code, context = {}, title, failureTitle, actions, icon, alertRef }: ApiErrorAlertProps) {
   const copy = API_ERROR_MESSAGES[code];
+  const failed = code === "INTERNAL_ERROR" || code === "NETWORK_ERROR";
   const pick = (long: ReactNode, short: ReactNode) => (short ? <ResponsiveText long={long} short={short} /> : long);
   const description = "description" in copy ? resolveText(copy.description, context) : undefined;
   const descriptionShort = "descriptionShort" in copy ? resolveText(copy.descriptionShort, context) : undefined;
@@ -32,7 +35,7 @@ export function ApiErrorAlert({ code, context = {}, title, actions, icon, alertR
     <Alert
       ref={alertRef}
       tone={copy.tone}
-      title={title ?? copy.title}
+      title={title ?? (failed ? failureTitle : undefined) ?? copy.title}
       icon={icon}
       actions={actions}
       footnote={footnote ? pick(footnote, footnoteShort) : undefined}

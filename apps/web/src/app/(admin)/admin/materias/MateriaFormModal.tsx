@@ -95,11 +95,11 @@ export function MateriaFormModal({ open, materia, opciones, onClose, onSaved }: 
     >
       <form id={FORM_ID} noValidate aria-busy={isSubmitting} onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
         <FormFields disabled={isSubmitting}>
-          {failure ? <ApiErrorAlert code={failure} title={failure === "INTERNAL_ERROR" ? "No pudimos guardar la materia" : undefined} /> : null}
+          {failure ? <ApiErrorAlert code={failure} failureTitle={materia ? "No pudimos guardar los cambios" : "No pudimos crear la materia"} /> : null}
           {opciones.error ? (
             <ApiErrorAlert
               code={opciones.error}
-              title="No pudimos cargar las carreras y los departamentos"
+              failureTitle="No pudimos cargar las carreras y los departamentos"
               actions={
                 <Button variant="outline" onClick={opciones.reload}>
                   Reintentar

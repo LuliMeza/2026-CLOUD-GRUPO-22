@@ -47,9 +47,12 @@ está hecha y vive en:
 
 ## Textos de error
 
-Los aprobados están en la sección "Textos de error" del Design System artifact. En el código van en
-`messages/api-errors.tsx` (por código de la API) y `validations/*.ts` (por campo). Un texto nuevo se suma
-primero ahí; mientras no esté, lleva el comentario `PENDIENTE de diseño`.
+La referencia es el artifact "Aula Clara UTN — Pantallas". Si una pantalla muestra el error, se copia ese
+texto tal cual. Si no lo muestra, se arma con el patrón del caso parecido. Los patrones y los textos ya
+armados están en la sección "Textos de error" del Design System artifact.
+
+En el código van en `messages/api-errors.tsx` (por código de la API) y `validations/*.ts` (por campo). Si falla
+la red o el servidor, `ApiErrorAlert` lleva `failureTitle` con la acción ("No pudimos crear la materia").
 
 ## Componentes de las pantallas con sesión
 

@@ -130,7 +130,7 @@ export function MateriasList() {
       {error ? (
         <ApiErrorAlert
           code={error}
-          title="No pudimos cargar las materias"
+          failureTitle="No pudimos cargar las materias"
           actions={
             <Button variant="outline" loading={loading} loadingLabel="Cargando…" onClick={() => void reload()}>
               Reintentar

@@ -108,7 +108,6 @@ export function RegisterForm({ defaultEmail = "", onRegistered }: RegisterFormPr
           }
         />
       ) : outcome ? (
-        // PENDIENTE de diseño (TASK-013): error del servidor o sin conexión.
         <ApiErrorAlert code={outcome.code} title="No pudimos crear tu cuenta" alertRef={alertRef} />
       ) : null}
 

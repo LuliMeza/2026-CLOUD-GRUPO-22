@@ -50,6 +50,7 @@ export function MateriaDetail({ id }: { id: string }) {
     return (
       <ApiErrorAlert
         code={error}
+        failureTitle="No pudimos cargar la materia"
         actions={
           error === "MATERIA_NOT_FOUND" ? (
             <ButtonLink href={MATERIAS_HREF} variant="outline">
@@ -70,7 +71,7 @@ export function MateriaDetail({ id }: { id: string }) {
     <>
       <Breadcrumb parent={{ href: MATERIAS_HREF, label: "Materias" }} current={materia.nombre} />
 
-      {activateError ? <ApiErrorAlert code={activateError} title="No pudimos reactivar la materia" /> : null}
+      {activateError ? <ApiErrorAlert code={activateError} failureTitle="No pudimos reactivar la materia" /> : null}
 
       <DetailCard
         icon={<BookIcon size={24} />}

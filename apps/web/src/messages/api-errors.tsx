@@ -16,7 +16,7 @@ import type { ClientErrorCode } from "@/services/api";
  *
  * Es el texto por defecto de cada error. Una pantalla puede cambiar el título si el
  * contexto lo pide (ej. "No pudimos ingresar") y suma sus acciones propias.
- * Los marcados "PENDIENTE" no están en el diseño.
+ * Los que el diseño no muestra siguen el patrón de los que sí (docs/standards/frontend-design-system.md).
  */
 
 /** Datos del caso que algunos textos necesitan. */
@@ -61,26 +61,24 @@ function otpLockWait(ctx: ErrorContext): string {
 export const API_ERROR_MESSAGES = {
   VALIDATION_FAILED: {
     tone: "danger",
-    // PENDIENTE de diseño: normalmente no se ve, porque los errores se marcan en cada campo.
+    // Normalmente no se ve: los errores se marcan en cada campo.
     title: "Revisá los datos marcados",
   },
   INTERNAL_ERROR: {
     tone: "danger",
-    // PENDIENTE de diseño
     title: "Algo salió mal",
-    description: "Intentá de nuevo en unos minutos.",
+    description: "Revisá tu conexión y probá de nuevo.",
   },
   NOT_FOUND: {
     tone: "danger",
-    // PENDIENTE de diseño: no debería verse (el front solo llama rutas de los contratos).
+    // No debería verse: el front solo llama rutas de los contratos.
     title: "No encontramos lo que buscabas",
-    description: "Intentá de nuevo en unos minutos.",
+    description: "Volvé atrás y probá de nuevo.",
   },
   NETWORK_ERROR: {
     tone: "danger",
-    // PENDIENTE de diseño
     title: "No pudimos conectarnos",
-    description: "Intentá de nuevo en unos minutos.",
+    description: "Revisá tu conexión y probá de nuevo.",
   },
 
   AUTH_SESSION_REQUIRED: {
@@ -132,8 +130,7 @@ export const API_ERROR_MESSAGES = {
   },
   AUTH_EMAIL_TAKEN: {
     tone: "danger",
-    // PENDIENTE de diseño (TASK-013)
-    title: "Ya existe una cuenta con ese email",
+    title: "Ya hay una cuenta con ese email",
     description: "Si es tuya, ingresá con ese email.",
   },
 
@@ -157,7 +154,6 @@ export const API_ERROR_MESSAGES = {
   },
   AUTH_OTP_RESEND_TOO_SOON: {
     tone: "warning",
-    // PENDIENTE de diseño: el diseño solo muestra el botón deshabilitado con la espera.
     title: "Esperá un momento para pedir otro código",
     description: (ctx) => <>Podés pedir otro en {formatWait(ctx.retryAfterSeconds ?? OTP_RESEND_SECONDS)}.</>,
   },
