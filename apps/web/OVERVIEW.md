@@ -53,7 +53,7 @@ Con `NEXT_PUBLIC_API_MOCKING=enabled`. La lista completa está en el comentario 
 | Paso 2 (código) | `123456` | Código correcto |
 | Paso 2 (código) | `000000` | Código vencido |
 | Paso 2 (código) | cualquier otro | Incorrecto; al 5.º intento, bloqueado (10 min) |
-| Paso 2 | email `bloqueado@…` | Bloqueado sin espera conocida |
+| Paso 2 | email `bloqueado@…` | Bloqueado; el back no manda la espera y se usan los 10 min de la regla |
 | Paso 2 | email `espera@…` + "Reenviar código" | Reenviar demasiado pronto (45 s) |
 
 Paso 2 directo: `/registro?paso=2&email=tiago.solis@alu.frlp.utn.edu.ar`.
