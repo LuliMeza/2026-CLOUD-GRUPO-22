@@ -9,16 +9,21 @@ import {
   ERROR_CODES,
   GLOBAL_ERRORS,
   LOGIN_ISSUES,
+  MATERIA_ISSUES,
+  QUERY_ISSUE,
   REGISTER_ISSUES,
   RESET_PASSWORD_ISSUES,
   VERIFY_EMAIL_ISSUES,
+  createMateriaEndpoint,
   forgotPasswordEndpoint,
   loginEndpoint,
+  materiasListEndpoint,
   problemFromZodError,
   registerEndpoint,
   renderApiDoc,
   resendCodeEndpoint,
   resetPasswordEndpoint,
+  updateMateriaEndpoint,
   verifyEmailEndpoint,
   type EndpointBody,
   type EndpointErrorCode,
@@ -56,6 +61,10 @@ describe("contratos", () => {
       [resendCodeEndpoint, { email: "" }, VERIFY_EMAIL_ISSUES],
       [forgotPasswordEndpoint, { email: "" }, VERIFY_EMAIL_ISSUES],
       [resetPasswordEndpoint, { email: "x", code: "12a", password: "" }, RESET_PASSWORD_ISSUES],
+      [createMateriaEndpoint, {}, MATERIA_ISSUES],
+      [createMateriaEndpoint, { nombre: " ", carreraId: "", anio: 6, departamentoId: "" }, MATERIA_ISSUES],
+      [updateMateriaEndpoint, { nombre: "a".repeat(121), anio: 0 }, MATERIA_ISSUES],
+      [materiasListEndpoint, { anio: "x", page: "0", pageSize: "101" }, [QUERY_ISSUE]],
     ] as const;
     for (const [endpoint, body, keys] of cases) {
       const r = endpoint.body.safeParse(body);
@@ -69,6 +78,21 @@ describe("contratos", () => {
     const bad = verifyEmailEndpoint.body.safeParse({ email: "tiago@alu.frlp.utn.edu.ar", code: "48291" });
     expect(ok.success).toBe(true);
     expect(bad.error?.issues.map((i) => i.message)).toEqual(["codeFormat"]);
+  });
+
+  it("materias: la query llega como texto y sale con números y valores por defecto", () => {
+    expect(materiasListEndpoint.body.parse({ texto: " ana ", anio: "2" })).toEqual({ texto: "ana", anio: 2, page: 1, pageSize: 8 });
+  });
+
+  it("materias: el alta marca cada campo que falta y la edición acepta cambios parciales", () => {
+    const r = createMateriaEndpoint.body.safeParse({});
+    expect(r.error?.issues.map((i) => i.message)).toEqual([
+      "nombreRequired",
+      "carreraRequired",
+      "anioRequired",
+      "departamentoRequired",
+    ]);
+    expect(updateMateriaEndpoint.body.parse({ activa: false })).toEqual({ activa: false });
   });
 
   it("recuperar contraseña: el pedido no revela si la cuenta existe y el cambio reutiliza los errores del OTP", () => {

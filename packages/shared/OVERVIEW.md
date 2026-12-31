@@ -15,7 +15,8 @@ Contratos compartidos entre `apps/web/` y `apps/api/`: lo que los dos lados tien
   `problemFromZodError()` convierte una validación fallida y `parseProblem()` lo lee en el cliente.
 - `src/contracts/`: **contratos de endpoints** con `defineEndpoint` (método, ruta, cuerpo,
   respuesta y errores posibles; `VALIDATION_FAILED` e `INTERNAL_ERROR` se suman solos).
-  `registry.ts` junta todos (`ALL_ENDPOINTS`).
+  `registry.ts` junta todos (`ALL_ENDPOINTS`). En un `GET`, `body` son los parámetros de la query. Un
+  listado usa `paginationQuery` y `paginated()`, y sus números de query, `queryInt()` (`pagination.ts`).
 - `src/docs/api-doc.ts` + `scripts/generate-api-doc.mjs`: generan
   [docs/api/catalogo-de-errores.md](../../docs/api/catalogo-de-errores.md). Un test falla si la tabla
   quedó desactualizada.

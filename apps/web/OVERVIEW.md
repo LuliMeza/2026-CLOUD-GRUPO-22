@@ -21,7 +21,9 @@ defecto y el runtime de Node.js.
   cuerpo)`): cuerpo y respuesta tipados por el contrato de `@cloud-grupo-22/shared`, errores como
   `code` del catálogo (o `NETWORK_ERROR` si no hubo respuesta). Cada módulo expone sus llamadas
   (ej. `auth.ts`); `form-errors.ts` pasa los errores por campo del back al formulario.
-- `src/hooks/`: hooks reutilizables. `useSession()` da el usuario que ingresó y `useDepartment()`,
+- `src/utils/format.ts`: textos con formato (`plural`, `formatAnio`).
+- `src/hooks/`: hooks reutilizables. `useApi()` pide datos y maneja carga, error y reintento;
+  `useListFilters()` guarda los filtros y la página de un listado en la URL. `useSession()` da el usuario que ingresó y `useDepartment()`,
   el departamento elegido por el jefe (`departamentoId: null` son todos los suyos).
 - `src/types/`: contratos TypeScript del frontend.
 - `src/validations/`: textos de los errores de validación de cada formulario (las claves y los
@@ -46,6 +48,8 @@ defecto y el runtime de Node.js.
 - `/admin/*`, `/jefe/*` y las de alumno (`/inicio`, `/materias`, `/comisiones`, `/docentes`,
   `/resumenes`, `/mis-aportes`): piden sesión con `GET /auth/me`. Sin sesión van a `/login`; con otro
   rol, al inicio de ese rol. Es una ayuda de navegación: el permiso lo controla el back — ver TASK-019.
+- `/admin/materias` y `/admin/materias/[id]`: listado y detalle de materias — ver TASK-020. Es el modelo
+  para los demás ABMC del administrador.
 - `/en-construccion`: destino de lo que no tiene pantalla (ayuda, perfil, notificaciones).
 - `/dev/componentes`: muestra de los componentes compartidos.
 - `NEXT_PUBLIC_API_URL`: URL pública del backend.
@@ -62,6 +66,8 @@ Con `NEXT_PUBLIC_API_MOCKING=enabled`. La lista completa está en el comentario 
 | Login | `sin-verificar@…` / `bloqueado@…` / `caido@…` | Email sin confirmar / ingreso bloqueado / error del servidor |
 | Layouts | ingresar con `admin@…` / `jefe@…` / `jefe-uno@…` | Administrador / jefe con dos departamentos / jefe con uno |
 | Layouts | ingresar con cualquier otro email | Alumno |
+| Materias | buscar `error` / guardar con nombre `error` | Error del servidor |
+| Materias | Inglés I y Ética / Química General | Se pueden eliminar / está inactiva |
 | Crear cuenta | `existe@…` / `dominio@…` / `caido@…` | Email ya registrado / dominio rechazado por el back / error del servidor |
 | Paso 2 (código) | `123456` | Código correcto |
 | Paso 2 (código) | `000000` | Código vencido |

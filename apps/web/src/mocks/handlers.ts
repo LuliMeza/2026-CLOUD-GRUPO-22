@@ -1,4 +1,3 @@
-import { delay, http, HttpResponse } from "msw";
 import {
   forgotPasswordEndpoint,
   LOGIN_LOCK_SECONDS,
@@ -9,21 +8,14 @@ import {
   OTP_RESEND_SECONDS,
   logoutEndpoint,
   meEndpoint,
-  PROBLEM_CONTENT_TYPE,
-  problem,
-  problemFromZodError,
   registerEndpoint,
   resendCodeEndpoint,
   resetPasswordEndpoint,
   verifyEmailEndpoint,
-  type EndpointBody,
-  type EndpointContract,
-  type EndpointErrorCode,
-  type EndpointResponse,
-  type CurrentUser,
-  type Problem,
-  type ProblemExtras,
 } from "@cloud-grupo-22/shared";
+import { materiasHandlers } from "./materias";
+import { mockEndpoint, ok } from "./mock-endpoint";
+import { mockUser, SESSION_KEY, userOf } from "./session";
 
 /**
  * API simulada, SOLO para desarrollo (NEXT_PUBLIC_API_MOCKING=enabled).
@@ -69,68 +61,13 @@ import {
  *   cambio: código 123456 → ok; 000000 → AUTH_OTP_EXPIRED; bloqueado@… → AUTH_OTP_TOO_MANY_ATTEMPTS;
  *           otro código → AUTH_OTP_INVALID; al 5.º intento, AUTH_OTP_TOO_MANY_ATTEMPTS con 10 min
  *
+ * MATERIAS: ver materias.ts.
+ *
  * La demora deja ver los estados de carga.
  */
 export const MOCK_PASSWORD = "aulaclara";
 export const MOCK_OTP_OK = "123456";
 export const MOCK_OTP_EXPIRED = "000000";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
-
-type MockReply<C extends EndpointContract> =
-  | { ok: true; data: EndpointResponse<C> }
-  | { ok: false; code: EndpointErrorCode<C>; extras?: ProblemExtras };
-
-const ok = <C extends EndpointContract>(data: EndpointResponse<C>): MockReply<C> => ({ ok: true, data });
-
-function problemResponse(p: Problem) {
-  const headers: Record<string, string> = { "Content-Type": PROBLEM_CONTENT_TYPE };
-  if (p.retryAfterSeconds) headers["Retry-After"] = String(p.retryAfterSeconds);
-  return HttpResponse.json(p, { status: p.status, headers });
-}
-
-const METHODS = { GET: http.get, POST: http.post, PUT: http.put, PATCH: http.patch, DELETE: http.delete };
-
-/** Handler de msw armado desde un contrato. */
-function mockEndpoint<C extends EndpointContract>(
-  contract: C,
-  resolve: (body: EndpointBody<C>) => MockReply<C>,
-  delayMs = 1200,
-) {
-  return METHODS[contract.method](`${API_URL}${contract.path}`, async ({ request }) => {
-    await delay(delayMs);
-    const raw: unknown = await request.json().catch(() => ({}));
-    const parsed = contract.body.safeParse(raw);
-    if (!parsed.success) return problemResponse(problemFromZodError(parsed.error));
-
-    const reply = resolve(parsed.data as EndpointBody<C>);
-    if (reply.ok) return HttpResponse.json(contract.response.parse(reply.data) as Record<string, unknown>, { status: contract.successStatus });
-    return problemResponse(problem(reply.code, reply.extras));
-  });
-}
-
-const SESSION_KEY = "aula-clara-mock-session";
-
-const DEPARTAMENTOS = [
-  { id: "sistemas", nombre: "Sistemas" },
-  { id: "basicas", nombre: "Ciencias Básicas" },
-];
-
-/** Usuario simulado para un email: el rol sale de la parte antes de @. */
-function mockUser(email: string): CurrentUser {
-  switch (userOf(email)) {
-    case "admin":
-      return { email, role: "admin", nombre: "Ana", apellido: "Administradora", departamentos: [] };
-    case "jefe":
-      return { email, role: "jefe", nombre: "Julio", apellido: "Jefe", departamentos: DEPARTAMENTOS };
-    case "jefe-uno":
-      return { email, role: "jefe", nombre: "Julia", apellido: "Jefa", departamentos: DEPARTAMENTOS.slice(0, 1) };
-    default:
-      return { email, role: "alumno", nombre: null, apellido: null, departamentos: [] };
-  }
-}
-
-const userOf = (email: string) => email.split("@")[0]?.toLowerCase() ?? "";
 
 /** Intentos fallidos de login por email y hasta cuándo está bloqueado (en memoria, se reinicia al recargar). */
 const loginLocks = new Map<string, { failed: number; until?: number }>();
@@ -240,4 +177,6 @@ export const handlers = [
       ? { ok: false, code: "AUTH_OTP_TOO_MANY_ATTEMPTS", extras: { retryAfterSeconds: OTP_LOCK_SECONDS } }
       : { ok: false, code: "AUTH_OTP_INVALID" };
   }),
+
+  ...materiasHandlers,
 ];

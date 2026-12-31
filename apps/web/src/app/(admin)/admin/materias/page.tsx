@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/app/_shell/PagePlaceholder";
+import { Suspense } from "react";
+import { MateriasList } from "./MateriasList";
 
 export const metadata: Metadata = { title: "Materias · Aula Clara UTN" };
 
 export default function AdminMateriasPage() {
-  return <PagePlaceholder title="Materias" subtitle="Las materias de cada carrera." />;
+  return (
+    <Suspense>
+      <MateriasList />
+    </Suspense>
+  );
 }

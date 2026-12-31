@@ -70,7 +70,7 @@ export function renderApiDoc(endpoints: readonly EndpointContract[]): string {
       "",
       `${esc(e.summary)} (\`${e.id}\`)`,
       "",
-      `- **Cuerpo:** ${fields(e.body)}`,
+      `- **${e.method === "GET" ? "Query" : "Cuerpo"}:** ${fields(e.body)}`,
       `- **Respuesta ${e.successStatus}:** ${fields(e.response)}`,
       "",
       "| Error | HTTP |",
