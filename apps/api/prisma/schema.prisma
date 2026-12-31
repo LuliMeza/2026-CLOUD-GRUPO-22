@@ -104,6 +104,8 @@ model Usuario {
   otpCodeHash           String?   @map("otp_code_hash")
   otpExpiresAt          DateTime? @map("otp_expires_at") @db.Timestamptz(3)
   otpAttempts           Int       @default(0) @map("otp_attempts")
+  /// Bloqueo por códigos incorrectos (TASK-017). Mientras dura no se usa el código ni se pide otro.
+  otpBloqueadoHasta     DateTime? @map("otp_bloqueado_hasta") @db.Timestamptz(3)
   /// Bloqueo por contraseñas incorrectas (TASK-007), independiente de los intentos del OTP.
   loginIntentosFallidos Int       @default(0) @map("login_intentos_fallidos")
   loginBloqueadoHasta   DateTime? @map("login_bloqueado_hasta") @db.Timestamptz(3)

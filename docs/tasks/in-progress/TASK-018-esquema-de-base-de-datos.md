@@ -27,6 +27,10 @@ excepción es el comentario general de la comisión. El detalle está en la secc
 - **Bloqueo de login en la base** (`loginIntentosFallidos`, `loginBloqueadoHasta`). TASK-007 aprobó el
   bloqueo tras 5 intentos. En memoria se perdería en cada reinicio de Render. Es un contador distinto
   del de OTP, que limita los intentos del código.
+- **Bloqueo del OTP en la base** (`otpBloqueadoHasta`, agregado al integrar con TASK-017). El bloqueo dura
+  10 minutos y tiene que seguir aunque Render reinicie, igual que el del login. Va en una migración
+  aparte y no en la inicial, para no romper una base donde ya esté aplicada. La espera de 60 segundos
+  entre envíos no pide otro campo: el envío es `otpExpiresAt` menos `OTP_TTL_SECONDS`.
 - **Motivo de moderación** (`motivoModeracion`, `mensajeModeracion`) en Experiencia y Resumen. El popup
   de ocultar exige un motivo y el autor lo ve en Mis aportes. Los motivos son texto y no enum: las
   listas difieren entre experiencias y resúmenes, y así cambiar una opción no pide migración.
