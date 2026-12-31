@@ -598,10 +598,40 @@ a.ac-btn--accent:hover { color: var(--on-accent); }
   color: var(--ink-muted);
   pointer-events: none;
 }
+/* Solo lectura: el dato se ve, pero ya no se puede cambiar (LockedField). */
+.ac-field__input--locked {
+  background: var(--surface-300);
+  color: var(--ink-muted);
+  text-overflow: ellipsis;
+}
+.ac-field__lock {
+  position: absolute;
+  top: 15px;
+  right: 14px;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
 /* Dentro de la aplicación los campos llevan radius-md; en las pantallas de auth, radius-sm. */
 .ac-app .ac-field__input,
 .ac-modal .ac-field__input {
   border-radius: var(--radius-md);
+}
+
+/* ---------- FormFields / FormRow ---------- */
+
+.ac-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ac-form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: var(--space-4);
 }
 
 /* ---------- FilterBar ---------- */
@@ -699,6 +729,40 @@ a.ac-btn--accent:hover { color: var(--on-accent); }
   }
   .ac-table--stack-sm .ac-table__cell:first-child { flex-basis: 100%; }
   .ac-table--stack-sm .ac-table__actions { margin-left: auto; }
+}
+
+/* Recargando: se ve lo anterior, atenuado, hasta que llega lo nuevo. */
+.ac-table[aria-busy="true"] { opacity: 0.6; }
+
+/* ---------- NameCell ---------- */
+
+.ac-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.ac-name__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--surface-300);
+  color: var(--ink-muted);
+}
+.ac-name__link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.ac-name__link:hover {
+  color: var(--ink);
+  text-decoration: underline;
 }
 
 /* ---------- Pagination ---------- */
@@ -799,6 +863,110 @@ a.ac-btn--accent:hover { color: var(--on-accent); }
   .ac-page-header__title { font-size: 1.5rem; line-height: 1.875rem; }
   .ac-page-header__action { width: 100%; }
   .ac-page-header__action > .ac-btn { width: 100%; }
+}
+
+/* ---------- Breadcrumb ---------- */
+
+.ac-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.1875rem;
+}
+.ac-breadcrumb__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--ink-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+.ac-breadcrumb__back:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.ac-breadcrumb__current {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- DetailCard / DetailSection ---------- */
+
+.ac-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+}
+.ac-detail__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+}
+.ac-detail__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.ac-detail__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  background: var(--surface-300);
+  color: var(--accent);
+}
+.ac-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.ac-detail__data {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.ac-detail__data dt {
+  margin-bottom: 4px;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+.ac-detail__data dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+.ac-detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+@media (max-width: 767px) {
+  .ac-detail { padding: var(--space-4); }
+  .ac-detail__actions { width: 100%; }
+  .ac-detail__actions > .ac-btn {
+    flex: 1;
+    padding-inline: var(--space-3);
+    white-space: nowrap;
+  }
 }
 
 /* ---------- ScrollArea ---------- */

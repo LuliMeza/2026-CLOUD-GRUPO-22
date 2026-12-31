@@ -27,6 +27,8 @@ interface TableProps<T> {
    * `sm` (560 px) si son dos o tres y entran en tablet.
    */
   stackBelow?: "sm" | "lg";
+  /** Recargando (otra página o filtro): las filas anteriores quedan atenuadas. */
+  busy?: boolean;
 }
 
 /**
@@ -34,12 +36,12 @@ interface TableProps<T> {
  * el diseño repite el nombre del dato en cada fila y la apila cuando no entra.
  * Sin filas no muestra nada: ahí va `EmptyState`.
  */
-export function Table<T>({ label, columns, rows, rowKey, actions, actionsWidth = "140px", compact = false, stackBelow = "lg" }: TableProps<T>) {
+export function Table<T>({ label, columns, rows, rowKey, actions, actionsWidth = "140px", compact = false, stackBelow = "lg", busy = false }: TableProps<T>) {
   if (rows.length === 0) return null;
   const template = [...columns.map((c) => c.width ?? "minmax(0, 1fr)"), actions ? actionsWidth : null].filter(Boolean).join(" ");
 
   return (
-    <div className={`ac-table ac-table--stack-${stackBelow}`}>
+    <div aria-busy={busy} className={`ac-table ac-table--stack-${stackBelow}`}>
       {/* role="list": Safari saca la semántica de lista cuando list-style es none. */}
       <ul role="list" aria-label={label} className="ac-table__rows" style={{ "--ac-table-columns": template } as CSSProperties}>
         {rows.map((row) => (

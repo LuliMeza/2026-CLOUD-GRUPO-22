@@ -1,11 +1,16 @@
+export { Breadcrumb } from "./Breadcrumb";
 export { Chip } from "./Chip";
 export type { ChipTone } from "./Chip";
+export { DetailCard, DetailSection } from "./DetailCard";
 export { EmptyState } from "./EmptyState";
 export { FilterBar } from "./FilterBar";
+export { FormFields, FormRow } from "./FormFields";
 export { IconButton } from "./IconButton";
 export { Loading } from "./Loading";
+export { LockedField } from "./LockedField";
 export { Menu, MenuItem, MenuLink, MenuOption, MenuSeparator } from "./Menu";
 export { Modal } from "./Modal";
+export { NameCell } from "./NameCell";
 export { PageHeader } from "./PageHeader";
 export { Pagination } from "./Pagination";
 export { ScrollArea } from "./ScrollArea";

@@ -73,6 +73,8 @@ Probado en Chromium con los mocks, en los dos temas y en 1440, 768, 720 (equival
 error sin API. No hay desborde horizontal, el contraste mínimo del texto es 4,78:1 y los controles miden
 44 px o más. No se probó en Safari, Firefox ni con un lector de pantalla.
 
+El token `overlay` ya está en el Design System artifact (2026-12-31).
+
 Pendientes para otras tareas:
 
 - **T1:** implementar `GET /auth/me` y `POST /auth/logout`, y devolver `AUTH_SESSION_REQUIRED` sin sesión.
@@ -81,4 +83,3 @@ Pendientes para otras tareas:
   sesión sería de terceros y Safari la bloquea. Propuesta: servir la API desde el dominio del front con un
   rewrite de Next.
 - **T2:** llevar al inicio de cada rol después de ingresar, con `homeForRole()`.
-- Sumar el token `overlay` al Design System artifact.

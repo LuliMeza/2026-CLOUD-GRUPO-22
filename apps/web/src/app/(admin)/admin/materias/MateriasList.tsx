@@ -13,6 +13,7 @@ import {
   FilterBar,
   IconButton,
   Loading,
+  NameCell,
   PageHeader,
   Pagination,
   PlusIcon,
@@ -27,11 +28,11 @@ import { useListFilters } from "@/hooks/useListFilters";
 import { ApiErrorAlert } from "@/messages/ApiErrorAlert";
 import { listMaterias } from "@/services/materias";
 import { formatAnio, plural } from "@/utils/format";
-import { ANIO_OPTIONS, materiaHref, toOptions } from "./materia";
+import { ANIO_OPTIONS, toOptions } from "@/utils/options";
+import { materiaHref } from "./materia";
 import { MateriaFormModal } from "./MateriaFormModal";
 import { MateriaRemoveModal } from "./MateriaRemoveModal";
 import { useMateriaOpciones } from "./useMateriaOpciones";
-import "./materias.css";
 
 const FILTERS = ["texto", "departamentoId", "carreraId", "anio"] as const;
 
@@ -39,15 +40,12 @@ const COLUMNS: TableColumn<MateriaListItem>[] = [
   {
     key: "nombre",
     render: (m) => (
-      <div className="materia-name">
-        <span className="materia-name__icon" aria-hidden="true">
-          <BookIcon size={18} />
-        </span>
-        <Link href={materiaHref(m.id)} className="materia-name__link">
-          {m.nombre}
-        </Link>
-        {m.activa ? null : <Chip>Inactiva</Chip>}
-      </div>
+      <NameCell
+        icon={<BookIcon size={18} />}
+        name={m.nombre}
+        href={materiaHref(m.id)}
+        status={m.activa ? null : <Chip>Inactiva</Chip>}
+      />
     ),
   },
   { key: "departamento", label: "Departamento", width: "minmax(0, 170px)", render: (m) => m.departamento.nombre },
@@ -143,30 +141,29 @@ export function MateriasList() {
         <Loading label="Cargando materias…" />
       ) : data.total > 0 ? (
         <>
-          <div aria-busy={loading} className="materias-results">
-            <Table
-              label="Materias"
-              columns={COLUMNS}
-              rows={data.items}
-              rowKey={(m) => m.id}
-              actions={(m) => (
-                <>
-                  <Link
-                    href={materiaHref(m.id)}
-                    className="ac-icon-btn ac-icon-btn--ghost"
-                    aria-label={`Ver detalle de ${m.nombre}`}
-                    title="Ver detalle"
-                  >
-                    <EyeIcon />
-                  </Link>
-                  <IconButton label={`Editar ${m.nombre}`} tooltip="Editar" onClick={() => setEditing(m)}>
-                    <EditIcon />
-                  </IconButton>
-                  <RemoveButton materia={m} onClick={() => setRemoving(m)} />
-                </>
-              )}
-            />
-          </div>
+          <Table
+            label="Materias"
+            busy={loading}
+            columns={COLUMNS}
+            rows={data.items}
+            rowKey={(m) => m.id}
+            actions={(m) => (
+              <>
+                <Link
+                  href={materiaHref(m.id)}
+                  className="ac-icon-btn ac-icon-btn--ghost"
+                  aria-label={`Ver detalle de ${m.nombre}`}
+                  title="Ver detalle"
+                >
+                  <EyeIcon />
+                </Link>
+                <IconButton label={`Editar ${m.nombre}`} tooltip="Editar" onClick={() => setEditing(m)}>
+                  <EditIcon />
+                </IconButton>
+                <RemoveButton materia={m} onClick={() => setRemoving(m)} />
+              </>
+            )}
+          />
           <Pagination page={page} pageSize={data.pageSize} total={data.total} itemsLabel="materias" onPageChange={setPage} />
         </>
       ) : active ? (

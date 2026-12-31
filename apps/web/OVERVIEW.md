@@ -49,7 +49,7 @@ defecto y el runtime de Node.js.
   `/resumenes`, `/mis-aportes`): piden sesión con `GET /auth/me`. Sin sesión van a `/login`; con otro
   rol, al inicio de ese rol. Es una ayuda de navegación: el permiso lo controla el back — ver TASK-019.
 - `/admin/materias` y `/admin/materias/[id]`: listado y detalle de materias — ver TASK-020. Es el modelo
-  para los demás ABMC del administrador.
+  para los demás ABMC del administrador: se copia la carpeta y se cambia la entidad, sin CSS propio.
 - `/en-construccion`: destino de lo que no tiene pantalla (ayuda, perfil, notificaciones).
 - `/dev/componentes`: muestra de los componentes compartidos.
 - `NEXT_PUBLIC_API_URL`: URL pública del backend.

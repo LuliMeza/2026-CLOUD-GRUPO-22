@@ -3,24 +3,20 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { materiaSchema, type MateriaListItem, type MateriaValues, type Opcion } from "@cloud-grupo-22/shared";
-import { Button, LockIcon, Modal, Select, TextField } from "@/components";
+import { materiaSchema, type MateriaListItem, type MateriaValues } from "@cloud-grupo-22/shared";
+import { Button, FormFields, FormRow, LockedField, Modal, Select, TextField } from "@/components";
 import { ApiErrorAlert } from "@/messages/ApiErrorAlert";
 import type { ApiErrorCode } from "@/messages/api-errors";
 import { applyFieldErrors } from "@/services/form-errors";
 import { createMateria, updateMateria } from "@/services/materias";
+import { ANIO_OPTIONS, toOptions, withCurrent } from "@/utils/options";
 import { MATERIA_MESSAGES, NOMBRE_TAKEN } from "@/validations/materias";
-import { ANIO_OPTIONS, toOptions } from "./materia";
 import type { MateriaOpciones } from "./useMateriaOpciones";
 
 const FIELDS = ["carreraId", "anio", "nombre", "departamentoId"] as const;
 const FORM_ID = "materia-form";
 
 const fieldError = (key: string | undefined) => (key ? (MATERIA_MESSAGES[key as keyof typeof MATERIA_MESSAGES] ?? key) : undefined);
-
-/** Suma la opción que ya tiene la materia, por si está inactiva o la lista todavía no llegó. */
-const withCurrent = (items: readonly Opcion[], current: Opcion | undefined) =>
-  current && !items.some((o) => o.id === current.id) ? [current, ...items] : items;
 
 interface MateriaFormModalProps {
   open: boolean;
@@ -98,7 +94,7 @@ export function MateriaFormModal({ open, materia, opciones, onClose, onSaved }: 
       }
     >
       <form id={FORM_ID} noValidate aria-busy={isSubmitting} onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
-        <fieldset className="materia-form" disabled={isSubmitting}>
+        <FormFields disabled={isSubmitting}>
           {failure ? <ApiErrorAlert code={failure} title={failure === "INTERNAL_ERROR" ? "No pudimos guardar la materia" : undefined} /> : null}
           {opciones.error ? (
             <ApiErrorAlert
@@ -111,15 +107,13 @@ export function MateriaFormModal({ open, materia, opciones, onClose, onSaved }: 
               }
             />
           ) : null}
-          <div className="materia-form__row">
+          <FormRow>
             {materia && materia.cantidadCursadas > 0 ? (
               // No se registra: el valor cargado al abrir viaja igual.
-              <TextField
+              <LockedField
                 id="materia-carrera"
                 label="Carrera"
                 value={materia.carrera.nombre}
-                readOnly
-                trailing={<LockIcon className="materia-form__lock" size={18} />}
                 helper="No se puede cambiar: la materia ya tiene cursadas."
               />
             ) : (
@@ -142,7 +136,7 @@ export function MateriaFormModal({ open, materia, opciones, onClose, onSaved }: 
               error={fieldError(errors.anio?.message)}
               {...register("anio", { valueAsNumber: true })}
             />
-          </div>
+          </FormRow>
           <TextField
             id="materia-nombre"
             label="Nombre"
@@ -160,7 +154,7 @@ export function MateriaFormModal({ open, materia, opciones, onClose, onSaved }: 
             error={fieldError(errors.departamentoId?.message)}
             {...register("departamentoId")}
           />
-        </fieldset>
+        </FormFields>
       </form>
     </Modal>
   );

@@ -1,10 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { MateriaDetalle } from "@cloud-grupo-22/shared";
-import { BookIcon, Button, ButtonLink, ChevronLeftIcon, Chip, EditIcon, EmptyState, Loading, TrashIcon } from "@/components";
+import {
+  BookIcon,
+  Breadcrumb,
+  Button,
+  ButtonLink,
+  Chip,
+  DetailCard,
+  DetailSection,
+  EditIcon,
+  EmptyState,
+  Loading,
+  TrashIcon,
+} from "@/components";
 import { useApi } from "@/hooks/useApi";
 import { ApiErrorAlert } from "@/messages/ApiErrorAlert";
 import type { ApiErrorCode } from "@/messages/api-errors";
@@ -14,7 +24,6 @@ import { MATERIAS_HREF } from "../materia";
 import { MateriaFormModal } from "../MateriaFormModal";
 import { MateriaRemoveModal } from "../MateriaRemoveModal";
 import { useMateriaOpciones } from "../useMateriaOpciones";
-import "../materias.css";
 
 /** Detalle de una materia. Sus cursadas se suman en L4. */
 export function MateriaDetail({ id }: { id: string }) {
@@ -59,31 +68,16 @@ export function MateriaDetail({ id }: { id: string }) {
 
   return (
     <>
-      <nav aria-label="Ruta" className="materia-path">
-        <Link href={MATERIAS_HREF} className="materia-path__back">
-          <ChevronLeftIcon size={16} />
-          Materias
-        </Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page" className="materia-path__current">
-          {materia.nombre}
-        </span>
-      </nav>
+      <Breadcrumb parent={{ href: MATERIAS_HREF, label: "Materias" }} current={materia.nombre} />
 
       {activateError ? <ApiErrorAlert code={activateError} title="No pudimos reactivar la materia" /> : null}
 
-      <section aria-labelledby="materia-titulo" className="materia-card">
-        <div className="materia-card__top">
-          <div className="materia-card__heading">
-            <span className="materia-card__icon" aria-hidden="true">
-              <BookIcon size={24} />
-            </span>
-            <h1 id="materia-titulo" className="ac-page-header__title">
-              {materia.nombre}
-            </h1>
-            {materia.activa ? null : <Chip>Inactiva</Chip>}
-          </div>
-          <div className="materia-card__actions">
+      <DetailCard
+        icon={<BookIcon size={24} />}
+        title={materia.nombre}
+        status={materia.activa ? null : <Chip>Inactiva</Chip>}
+        actions={
+          <>
             {materia.activa ? null : (
               <Button size="lg" loading={activating} loadingLabel="Reactivando…" onClick={() => void activate()}>
                 Reactivar
@@ -99,21 +93,21 @@ export function MateriaDetail({ id }: { id: string }) {
                 {materia.sePuedeEliminar ? "Eliminar" : "Desactivar"}
               </Button>
             ) : null}
-          </div>
-        </div>
-        <Data materia={materia} />
-      </section>
+          </>
+        }
+        data={[
+          { label: "Departamento", value: materia.departamento.nombre },
+          { label: "Carrera", value: materia.carrera.nombre },
+          { label: "Año de la carrera", value: formatAnio(materia.anio) },
+          { label: "Cursadas", value: materia.cantidadCursadas },
+          { label: "Experiencias", value: materia.cantidadExperiencias },
+        ]}
+      />
 
-      <section aria-labelledby="materia-cursadas" className="materia-cursadas">
-        <div>
-          <h2 id="materia-cursadas" className="h2">
-            Cursadas
-          </h2>
-          <p className="ac-page-header__subtitle">En qué comisiones se dicta, con qué docentes y en qué horario.</p>
-        </div>
+      <DetailSection title="Cursadas" subtitle="En qué comisiones se dicta, con qué docentes y en qué horario.">
         {/* TODO(L4): listado y alta de cursadas de la materia. */}
         <EmptyState title="Estamos trabajando en esto">Acá vas a poder ver y sumar las cursadas de la materia.</EmptyState>
-      </section>
+      </DetailSection>
 
       <MateriaFormModal
         open={editing}
@@ -135,25 +129,5 @@ export function MateriaDetail({ id }: { id: string }) {
         }}
       />
     </>
-  );
-}
-
-function Data({ materia }: { materia: MateriaDetalle }) {
-  const items = [
-    ["Departamento", materia.departamento.nombre],
-    ["Carrera", materia.carrera.nombre],
-    ["Año de la carrera", formatAnio(materia.anio)],
-    ["Cursadas", materia.cantidadCursadas],
-    ["Experiencias", materia.cantidadExperiencias],
-  ] as const;
-  return (
-    <dl className="materia-card__data">
-      {items.map(([label, value]) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }

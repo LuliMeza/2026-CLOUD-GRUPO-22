@@ -123,6 +123,14 @@ Responde 200 con `{}`, porque el cliente HTTP espera siempre un JSON.
 - **Los filtros y la página se guardan en la URL**, así se conservan al recargar o al volver del detalle.
 - **Validación con zod y errores con Problem Details**, no `class-validator` como dice el plan: es lo que
   usa el repo desde TASK-014.
+- **Lo que se repite en cada ABMC es un componente compartido (2026-12-31, autorizado por Tiago).** El
+  formulario, la tarjeta de detalle, la ruta y la celda del nombre tenían estilos `materia-*`, y Carreras,
+  Comisiones y Docentes los iban a duplicar. Ahora son `FormFields`, `FormRow`, `LockedField`, `DetailCard`,
+  `DetailSection`, `Breadcrumb` y `NameCell`; `Table` suma `busy`. `toOptions`, `withCurrent` y `ANIO_OPTIONS`
+  pasan a `utils/options.ts`. El módulo queda sin CSS propio y las pantallas se ven igual.
+- **Los textos de error están en el Design System artifact** (sección "Textos de error"). Cambian cuatro: los
+  de nombre largo y nombre repetido dicen qué hacer, y los de carrera bloqueada y materia en uso piden
+  actualizar la página, porque volver a abrir el popup no trae datos nuevos.
 
 ## 5. Exclusiones
 
@@ -165,7 +173,7 @@ En las dos: `npm run build` y `npm test` pasan.
 - Probado en Chromium con la API simulada: alta, edición, baja, reactivación, filtros, errores y foco, sin
   fallos. Sin desborde entre 320 y 1440 px, contraste mínimo 5,01 en los dos temas. Falta probar en Safari,
   Firefox y con lector de pantalla.
-- Reutilizable en los demás ABMC: `useApi`, `useListFilters`, `paginationQuery`, `paginated` y
+- Reutilizable en los demás ABMC: los componentes de `@/components`, `utils/options.ts`, `useApi`, `useListFilters`, `paginationQuery`, `paginated` y
   `mockEndpoint`. El módulo a copiar es `apps/web/src/app/(admin)/admin/materias/`.
 - `Modal` ahora saltea los campos de solo lectura al poner el foco inicial.
 - Sin definir en el diseño: un aviso de éxito al crear. Hoy el popup se cierra y el listado se actualiza,

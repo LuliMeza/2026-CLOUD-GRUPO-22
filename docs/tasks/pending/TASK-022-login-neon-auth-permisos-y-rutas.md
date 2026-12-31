@@ -32,17 +32,18 @@ Depende de que TASK-018, TASK-019 y TASK-020 estén en `desarrollo`.
   email `@alu.frlp.utn.edu.ar` (TASK-016), sin que nadie los cargue antes como en fabrikam. Neon Auth avisa
   antes de crear una cuenta (`user.before_create`) y ahí se puede rechazar otro dominio, salvo el de un jefe
   o administrador ya cargado en `usuarios`.
-- **Las reglas del código y del ingreso quedan como están (2026-12-31, decidido por Tiago):** 15 minutos de
-  vigencia, 5 intentos, 10 minutos de bloqueo y 60 segundos entre envíos (TASK-017); 5 intentos y 15 minutos
-  de bloqueo en el ingreso (TASK-007).
+- **Las reglas del código y del ingreso se adaptan a Neon Auth (2026-12-31, decidido por Tiago).** El punto de
+  partida son las nuestras: 15 minutos de vigencia, 5 intentos, 10 minutos de bloqueo y 60 segundos entre
+  envíos (TASK-017); 5 intentos y 15 minutos de bloqueo en el ingreso (TASK-007). La que Neon Auth no permita
+  configurar toma el valor de Neon, y se actualizan las constantes de `packages/shared`, los textos y la tarea
+  de origen.
 
 ### A definir antes de implementar
 
-- **Cómo cumplir esas reglas con Neon Auth.** Su documentación dice que el
+- **Qué reglas permite configurar Neon Auth.** Su documentación dice que el
   [código de verificación](https://neon.com/docs/auth/guides/email-verification) vence a los 5 minutos y que
   limita los intentos, sin decir cuántos ni si se puede configurar. Hay que probarlo en un proyecto de Neon.
-  Intentos, bloqueos y espera se podrían contar en nuestra ruta `/api/auth/*`, con contadores guardados en la
-  base. La vigencia depende de Neon: si no se puede cambiar, la decisión vuelve a Tiago.
+  Si la vigencia no se puede cambiar, el código dura 5 minutos.
 - **Envío de emails en producción.** El correo compartido de Neon Auth es
   [solo para desarrollo](https://neon.com/docs/auth/production-checklist): hace falta un proveedor propio.
 - **Contratos de auth de `packages/shared`.** Definir cuáles quedan: varios endpoints pasan a ser de Neon Auth.

@@ -3,15 +3,23 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import {
   Badge,
+  BookIcon,
+  Breadcrumb,
   Button,
   Chip,
+  DetailCard,
+  DetailSection,
   EditIcon,
   EmptyState,
   EyeIcon,
   FilterBar,
+  FormFields,
+  FormRow,
   IconButton,
   Loading,
+  LockedField,
   Modal,
+  NameCell,
   PageHeader,
   Pagination,
   PlusIcon,
@@ -44,7 +52,7 @@ const MATERIAS: Materia[] = Array.from({ length: 21 }, (_, i) => ({
 }));
 
 const COLUMNS: TableColumn<Materia>[] = [
-  { key: "nombre", render: (m) => m.nombre },
+  { key: "nombre", render: (m) => <NameCell icon={<BookIcon size={18} />} name={m.nombre} /> },
   { key: "departamento", label: "Departamento", width: "190px", render: (m) => m.departamento },
   { key: "anio", label: "Año de la carrera", width: "140px", render: (m) => `${m.anio}.º año` },
 ];
@@ -190,9 +198,11 @@ function ListExample() {
           </>
         }
       >
-        <form id="nueva-materia" className="gallery__form" noValidate onSubmit={onSubmit}>
-          <TextField id="n-nombre" name="nombre" label="Nombre" helper="Como figura en el plan de estudios." error={error} />
-          <Select id="n-departamento" label="Departamento" placeholder="Elegí un departamento" options={DEPARTAMENTOS} />
+        <form id="nueva-materia" noValidate onSubmit={onSubmit}>
+          <FormFields>
+            <TextField id="n-nombre" name="nombre" label="Nombre" helper="Como figura en el plan de estudios." error={error} />
+            <Select id="n-departamento" label="Departamento" placeholder="Elegí un departamento" options={DEPARTAMENTOS} />
+          </FormFields>
         </form>
       </Modal>
 
@@ -276,6 +286,48 @@ export function ComponentGallery() {
           <Select id="c-select" label="Año de la carrera" placeholder="Elegí el año" options={ANIOS} helper="En qué año del plan se cursa." />
           <Select id="c-select-error" label="Año de la carrera" placeholder="Elegí el año" options={ANIOS} error="Elegí el año." />
         </div>
+      </Section>
+
+      <Section
+        title="Formulario"
+        note="FormFields apila los campos y los deshabilita juntos al guardar; FormRow pone dos en una fila; LockedField es un dato que ya no se puede cambiar."
+      >
+        <FormFields>
+          <FormRow>
+            <LockedField id="c-fijo" label="Carrera" value="Carrera 1" helper="No se puede cambiar: la materia ya tiene cursadas." />
+            <Select id="c-fila" label="Año de la carrera" placeholder="Elegí el año" options={ANIOS} helper="En qué año del plan se cursa." />
+          </FormRow>
+          <TextField id="c-nombre" label="Nombre" helper="Como figura en el plan de estudios." />
+        </FormFields>
+      </Section>
+
+      <Section title="Detalle" note="Breadcrumb, DetailCard y DetailSection. En una pantalla real, DetailCard lleva el <h1>.">
+        <Breadcrumb parent={{ href: "/dev/componentes", label: "Materias" }} current="Materia 1" />
+        <DetailCard
+          icon={<BookIcon size={24} />}
+          title="Materia 1"
+          status={<Chip>Inactiva</Chip>}
+          actions={
+            <>
+              <Button variant="secondary" size="lg">
+                <EditIcon size={18} />
+                Editar materia
+              </Button>
+              <Button variant="dangerSoft" size="lg">
+                <TrashIcon size={18} />
+                Eliminar
+              </Button>
+            </>
+          }
+          data={[
+            { label: "Departamento", value: "Sistemas" },
+            { label: "Año de la carrera", value: "1.º año" },
+            { label: "Cursadas", value: 3 },
+          ]}
+        />
+        <DetailSection title="Cursadas" subtitle="En qué comisiones se dicta.">
+          <EmptyState title="Todavía no hay cursadas.">Sumá la primera.</EmptyState>
+        </DetailSection>
       </Section>
 
       <Section title="Botones" note="Un solo primario por pantalla. La baja se abre con dangerSoft y se confirma con danger en un Modal.">
