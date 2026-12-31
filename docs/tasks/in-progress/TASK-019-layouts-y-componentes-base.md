@@ -74,6 +74,8 @@ error sin API. No hay desborde horizontal, el contraste mínimo del texto es 4,7
 44 px o más. No se probó en Safari, Firefox ni con un lector de pantalla.
 
 El token `overlay` ya está en el Design System artifact (2026-12-31).
+`primary` en tema claro pasa de `#8a5a14` a `#774343`, el valor del Design System artifact (2026-12-31, decidido
+por Tiago). Contraste mínimo como texto: 6,57:1.
 
 Pendientes para otras tareas:
 
