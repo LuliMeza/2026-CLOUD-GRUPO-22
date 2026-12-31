@@ -28,14 +28,23 @@ Depende de que TASK-018, TASK-019 y TASK-020 estén en `desarrollo`.
   - La API recibe un token firmado, lo verifica con las claves públicas de Neon Auth y lee el rol de
     `usuarios` en cada pedido. Un cambio de rol vale enseguida.
   - Cada ruta pide un permiso, no un rol. Qué puede cada rol está en un solo archivo.
+- **El alta de alumnos queda como está definida (2026-12-31, decidido por Tiago).** Se registran solos, con
+  email `@alu.frlp.utn.edu.ar` (TASK-016), sin que nadie los cargue antes como en fabrikam. Neon Auth avisa
+  antes de crear una cuenta (`user.before_create`) y ahí se puede rechazar otro dominio, salvo el de un jefe
+  o administrador ya cargado en `usuarios`.
+- **Las reglas del código y del ingreso quedan como están (2026-12-31, decidido por Tiago):** 15 minutos de
+  vigencia, 5 intentos, 10 minutos de bloqueo y 60 segundos entre envíos (TASK-017); 5 intentos y 15 minutos
+  de bloqueo en el ingreso (TASK-007).
 
 ### A definir antes de implementar
 
-- **Alta de alumnos.** En fabrikam alguien registra antes a cada persona; acá los alumnos se registran solos.
-  Propuesta: si el email verificado es `@alu.frlp.utn.edu.ar` y no tiene fila, se crea como alumno en el
-  primer ingreso. Jefes y administradores tienen que estar cargados antes.
-- **Reglas de TASK-007 y TASK-017** (vigencia, intentos, bloqueos y reenvío). Las aplicaría Neon Auth: falta
-  ver cuáles se pueden configurar y ajustar los textos a las que no.
+- **Cómo cumplir esas reglas con Neon Auth.** Su documentación dice que el
+  [código de verificación](https://neon.com/docs/auth/guides/email-verification) vence a los 5 minutos y que
+  limita los intentos, sin decir cuántos ni si se puede configurar. Hay que probarlo en un proyecto de Neon.
+  Intentos, bloqueos y espera se podrían contar en nuestra ruta `/api/auth/*`, con contadores guardados en la
+  base. La vigencia depende de Neon: si no se puede cambiar, la decisión vuelve a Tiago.
+- **Envío de emails en producción.** El correo compartido de Neon Auth es
+  [solo para desarrollo](https://neon.com/docs/auth/production-checklist): hace falta un proveedor propio.
 - **Contratos de auth de `packages/shared`.** Definir cuáles quedan: varios endpoints pasan a ser de Neon Auth.
 - **Cuenta desactivada** (`activo` en falso): falta su error en el catálogo.
 - **Tabla de permisos por rol.**
