@@ -80,4 +80,4 @@ Hecho (2026-11-29), front primero:
 
 Queda fuera, a propósito: el bloqueo real por intentos en el back (tarea de implementación de auth) y
 las esperas del OTP (reenvío y vigencia), que pasan a
-[TASK-017](../pending/TASK-017-vigencia-otp-intentos-y-reenvio.md).
+[TASK-017](../in-progress/TASK-017-vigencia-otp-intentos-y-reenvio.md).

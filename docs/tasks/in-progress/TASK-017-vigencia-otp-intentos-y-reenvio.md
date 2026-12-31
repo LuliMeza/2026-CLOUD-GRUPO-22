@@ -1,7 +1,7 @@
 # TASK-017: Definir la vigencia del código OTP, los intentos y la espera de reenvío
 
-Estado: Pendiente
-Fecha: 2026-11-30
+Estado: En curso
+Fecha: 2026-12-30
 Contexto de producto: HU-01 (confirmar el email) y HU-02 (recuperar contraseña). Tarjeta de Trello:
 "Definir vigencia del código OTP, intentos y espera de reenvío" (https://trello.com/c/lJv5MveF).
 
@@ -27,7 +27,19 @@ del código y 60 s entre reenvíos.
 
 ## 3. Decisiones
 
-Pendiente.
+**Valores (2026-12-30, aprobados por Tiago):** los mismos para Crear cuenta y Recuperar contraseña,
+porque es el mismo código, con el mismo riesgo, y así hay una sola regla para explicar y probar.
+
+| Regla | Valor | Por qué |
+|---|---|---|
+| Vigencia | 15 minutos | Es la del plan de trabajo. Da margen si el email tarda en llegar. |
+| Intentos | 5 | Es la del plan y la misma cantidad que el login (TASK-007). Con 6 dígitos, acertar en 5 intentos tiene una probabilidad de 5 en un millón. |
+| Bloqueo | 10 minutos | Frena a quien prueba códigos en serie. Mientras dura no se puede usar el código ni pedir otro: si se pudiera, pedir uno nuevo reiniciaría los intentos. |
+| Espera entre envíos | 60 segundos | Evita mandar emails de más y alcanza para que llegue el anterior. |
+
+- Las esperas viajan en `retryAfterSeconds`. Si faltan, el front usa estas reglas, igual que con el
+  bloqueo del login.
+- Un código nuevo invalida el anterior, como ya decía el contrato.
 
 ## 4. Exclusiones
 
@@ -35,11 +47,24 @@ Pendiente.
 
 ## 5. Criterios de Aceptación
 
-- [ ] Valores decididos y justificados en "Decisiones".
-- [ ] Constantes y catálogo de errores sin "pendiente de definir".
-- [ ] Front y diseño sin los marcadores `[tiempo de vigencia]` y `[tiempo de espera]`.
+- [x] Valores decididos y justificados en "Decisiones".
+- [x] Constantes y catálogo de errores sin "pendiente de definir".
+- [x] Front sin los marcadores `[tiempo de vigencia]` y `[tiempo de espera]`.
+- [ ] Diseño sin esos marcadores.
 - [ ] HU-01 y HU-02 actualizadas en Trello.
 
 ## 6. Resultado
 
-Pendiente.
+Parcial (2026-12-30):
+
+- **`packages/shared`**: `OTP_TTL_SECONDS`, `OTP_MAX_ATTEMPTS`, `OTP_LOCK_SECONDS` y
+  `OTP_RESEND_SECONDS`; catálogo de errores y `docs/api/catalogo-de-errores.md` actualizados.
+- **Front**: los avisos de código vencido y de demasiados intentos muestran los valores reales. Si el
+  bloqueo llega sin espera, "Reenviar código" se habilita a los 10 minutos; antes quedaba
+  deshabilitado sin fin. Los mocks usan las constantes.
+- **Verificado**: tests de shared (39) y del api (26), build del front, y las dos pantallas en
+  Chromium con mocks: vencido, 5 intentos, bloqueo sin espera, reenvío y reenvío demasiado pronto.
+
+Falta: reemplazar los marcadores en el diseño, actualizar HU-01 y HU-02 en Trello, y la validación
+manual. La línea de `CHANGELOG.md` va al cerrar la tarea. El back aplica estas reglas en la tarea de
+implementación de auth.
