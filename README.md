@@ -45,7 +45,8 @@ levanta PostgreSQL. No pisa los archivos de variables que ya tengas ni borra dat
 npm run dev
 ```
 
-Levanta la base, la API y el front en la misma terminal. `Ctrl+C` corta la API y el front; la base
+Levanta la base, la API y el front en la misma terminal, y muestra las direcciones cuando todo está
+listo. `Ctrl+C` corta la API y el front; la base
 queda corriendo en Docker (`npm run db:stop` la apaga, sin borrar los datos).
 
 | Qué | Dónde |

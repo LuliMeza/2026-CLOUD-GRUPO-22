@@ -28,6 +28,9 @@ Levantar el proyecto pedía seis pasos a mano y el README no decía cómo config
 - **`agentRules: false` en Next**: `next dev` creaba `AGENTS.md` y `CLAUDE.md` en `apps/web`, y aparecían
   como archivos sin versionar.
 
+- **Las direcciones se muestran al final, cuando la API y el front responden**: al principio las tapaban los
+  logs. Además, `nest start --watch` borraba la terminal en cada compilación; `--preserveWatchOutput` lo evita.
+
 ## 4. Exclusiones
 
 - Datos de ejemplo en la base (tarea C1 del plan).
@@ -44,8 +47,8 @@ Levantar el proyecto pedía seis pasos a mano y el README no decía cómo config
 
 - [x] En Linux con Docker, desde un clon nuevo.
 - [x] Aplica migraciones pendientes, y no repite las ya aplicadas.
-- [ ] En Windows.
+- [x] En Windows, `npm run dev` levanta la API (Tiago, 2026-12-30).
 
 ## 7. Resultado
 
-Hecho (2026-12-30). Falta confirmarlo en una máquina con Windows.
+Hecho (2026-12-30).

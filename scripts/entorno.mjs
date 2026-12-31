@@ -48,7 +48,7 @@ function leerVariables() {
   return Object.assign({}, ...valores.reverse(), process.env);
 }
 
-function puertoAbierto(host, port) {
+export function puertoAbierto(host, port) {
   return new Promise((listo) => {
     const socket = connect({ host, port, timeout: 2000 });
     const terminar = (abierto) => {

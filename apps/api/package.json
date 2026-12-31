@@ -8,7 +8,7 @@
     "build": "npm run db:generate && nest build",
     "start": "node dist/main.js",
     "prestart:dev": "npm run build --workspace=@cloud-grupo-22/shared",
-    "start:dev": "nest start --watch",
+    "start:dev": "nest start --watch --preserveWatchOutput",
     "pretest": "npm run build --workspace=@cloud-grupo-22/shared",
     "test": "vitest run",
     "db:generate": "prisma generate",
