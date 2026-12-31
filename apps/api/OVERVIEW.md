@@ -8,7 +8,7 @@ ORM concentra el esquema, las migraciones y el acceso tipado a datos.
 - `src/`: módulos, controllers y services de NestJS.
 - `src/infrastructure/prisma/`: módulo global de acceso a datos.
 - `src/http/`: manejo HTTP común (ver "Errores y contratos").
-- `prisma/schema.prisma`: contrato de datos; los modelos se agregan con cada módulo funcional.
+- `prisma/schema.prisma`: contrato de datos, con todos los modelos del sistema (TASK-018).
 - `prisma/migrations/`: migraciones versionadas generadas por Prisma.
 - `tests/`: pruebas automatizadas del backend.
 
@@ -53,7 +53,18 @@ export class AuthController {
 - `npm test --workspace=@cloud-grupo-22/api`: ejecuta las pruebas con Vitest.
 - `npm run db:generate`: regenera Prisma Client.
 - `npm run db:migrate`: crea y aplica una migración de desarrollo.
+- `npm run db:deploy`: aplica las migraciones pendientes sin crear ni resetear nada. Es el comando para
+  Neon, con `DATABASE_URL` apuntando a la conexión directa (`DATABASE_URL_UNPOOLED`).
 - `npm run db:studio`: abre Prisma Studio.
 
-Todavía no existen modelos de dominio. Cada módulo debe documentar sus endpoints, payloads,
+## Modelo de datos
+
+- Una **Cursada** es una materia dictada en una comisión, en un ciclo y cuatrimestre. Las experiencias
+  se cuentan sobre ella.
+- Los puntajes (1 a 5), los horarios y el destino de resúmenes y reportes tienen además un `CHECK` en
+  la base, escrito a mano en la migración inicial. Prisma no los ve en el esquema: si cambia una de
+  esas reglas, hay que modificar el `CHECK` en una migración nueva.
+- La base rechaza borrar algo en uso (por ejemplo, una materia con cursadas).
+
+Cada módulo debe documentar sus endpoints, payloads,
 reglas, relaciones, estados, errores, permisos e historial.
